@@ -249,7 +249,7 @@
                             <!-- Seleção de Salgados Específicos -->
                             <div id="selecaoSalgados" class="hidden">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                                    Escolha até 6 tipos de salgados e suas quantidades:
+                                    Escolha até 7 tipos de salgados e suas quantidades:
                                 </label>
                                 <div class="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded p-2">
                                     <label class="flex items-center justify-between">
@@ -289,13 +289,20 @@
                                     </label>
                                     <label class="flex items-center justify-between">
                                         <div class="flex items-center">
+                                            <input type="checkbox" name="salgadosEscolhidos" value="Croquete de cheddar e bacon" class="text-pink-600 focus:ring-pink-500">
+                                            <span class="ml-2 text-sm">Croquete de cheddar e bacon</span>
+                                        </div>
+                                        <input type="number" name="quantidadeCroqueteCheddarBacon" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
                                             <input type="checkbox" name="salgadosEscolhidos" value="Enroladinho de Vina" class="text-pink-600 focus:ring-pink-500">
                                             <span class="ml-2 text-sm">Enroladinho de Vina</span>
                                         </div>
                                         <input type="number" name="quantidadeEnroladinhoVina" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
                                     </label>
                                 </div>
-                                <div id="contadorSalgados" class="text-xs text-gray-500 mt-1">0/5 salgados selecionados</div>
+                                <div id="contadorSalgados" class="text-xs text-gray-500 mt-1">0/7 salgados selecionados</div>
                                 <div id="totalSalgadosCustom" class="text-xs text-gray-500 mt-1">Total: 0 / 100 unidades</div>
                             </div>
 

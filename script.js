@@ -62,6 +62,7 @@ let produtos = [
     { id: 6, nome: "Kibe", nomeAbreviado: "Kibe", preco: 1.00, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_promocional" },
     { id: 7, nome: "Bolinha de queijo", nomeAbreviado: "B.queijo", preco: 1.00, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado:"frito_promocional" },
     { id: 8, nome: "Croquete de presunto e queijo", nomeAbreviado: "Balão", preco: 1.00, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_promocional" },
+    { id: 49, nome: "Croquete de cheddar e bacon", nomeAbreviado: "Croq. cheddar e bacon", preco: 1.00, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_promocional" },
     { id: 9, nome: "Enroladinho de vina", nomeAbreviado: "Enroladinho vina", preco: 0.90, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_promocional" },
     { id: 10, nome: "Pastel de carne", nomeAbreviado: "Pastel carne", preco: 1.20, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_normal" },
     { id: 11, nome: "Pastel de queijo", nomeAbreviado: "Pastel queijo", preco: 1.20, descricao: "Salgado frito - valor por unidade", categoria: "Salgados", tipoSalgado: "frito_normal" },
@@ -287,6 +288,7 @@ const salgadosDisponiveis = [
     'Kibe',
     'Bolinha de queijo',
     'Croquete de presunto e queijo',
+    'Croquete de cheddar e bacon',
     'Enroladinho de Vina'
 ];
 
@@ -1661,10 +1663,10 @@ function inicializarKitsFestas() {
             const salgadosSelecionados = Array.from(document.querySelectorAll('input[name="salgadosEscolhidos"]:checked'))
                 .map(cb => cb.value);
 
-            // Limitar a 6 salgados
-            if (salgadosSelecionados.length > 6) {
+            // Limitar a 7 salgados
+            if (salgadosSelecionados.length > 7) {
                 this.checked = false;
-                showNotification('Limite Atingido!', 'Você pode escolher no máximo 6 tipos de salgados.', 'warning');
+                showNotification('Limite Atingido!', 'Você pode escolher no máximo 7 tipos de salgados.', 'warning');
                 return;
             }
 
@@ -1701,6 +1703,7 @@ function inicializarKitsFestas() {
                 'quantidadeKibe': 'Kibe',
                 'quantidadeBolinhoQueijo': 'Bolinha de queijo',
                 'quantidadeCroquete': 'Croquete de presunto e queijo',
+                'quantidadeCroqueteCheddarBacon': 'Croquete de cheddar e bacon',
                 'quantidadeEnroladinhoVina': 'Enroladinho de Vina'
             };
 
@@ -1802,9 +1805,9 @@ function atualizarContadorSalgados() {
     const contador = document.getElementById('contadorSalgados');
     const selecionados = kitAtual.salgadosEscolhidos.length;
 
-    contador.textContent = `${selecionados}/6 salgados selecionados`;
+    contador.textContent = `${selecionados}/7 salgados selecionados`;
 
-    if (selecionados === 6) {
+    if (selecionados === 7) {
         contador.classList.add('text-red-500');
         contador.classList.remove('text-gray-500');
     } else {
