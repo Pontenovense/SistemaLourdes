@@ -419,7 +419,7 @@
                                         </div>
                                         <div>
                                             <label for="quantidadePedido" id="labelQuantidadePedido" class="block text-xs font-medium text-gray-600 mb-1">Quantidade</label>
-                                            <input type="number" id="quantidadePedido" step="0.1" min="0.1" value="0" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+                                            <input type="number" id="quantidadePedido" step="0.1" min="0" value="0" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
                                         </div>
                             <div id="descricaoBoloContainer" class="hidden">
                                 <label for="descricaoBolo" class="block text-xs font-medium text-gray-600 mb-1">Descrição do Bolo (sabor)</label>
@@ -622,6 +622,9 @@
                     <i class="fas fa-redo mr-2"></i> Reiniciar Contagem
                 </button>
                 <div class="flex flex-col space-y-2">
+                    <button id="btnImprimirRelatorio" onclick="imprimirRelatorioProducao()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-pink-600 border border-transparent rounded-md font-semibold text-white hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 text-sm sm:text-base">
+                        <i class="fas fa-print mr-2"></i> Imprimir Relatório
+                    </button>
                     <button id="btnBaixarRelatorio" onclick="baixarRelatorioProducao()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 text-sm sm:text-base">
                         <i class="fas fa-download mr-2"></i> Baixar Relatório (.txt)
                     </button>
@@ -635,6 +638,9 @@
             </div>
         </div>
     </div>
+
+    <!-- Área dedicada para impressão do relatório (mesmas dimensões da comanda) -->
+    <div id="relatorioImpressao" class="relatorio-receipt" aria-hidden="true"></div>
 
     <!-- Container para Notificações -->
     <div id="notificationContainer" class="notification-container"></div>

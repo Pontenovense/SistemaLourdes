@@ -144,6 +144,7 @@ function executarUndo() {
         case 'cancelarPedido': {
             const { pedido } = acao.data;
             pedidos.push(pedido);
+            salvarEstadoContabilidade();
             atualizarListaPedidos();
             showNotification('Desfeito!', `Pedido de "${pedido.cliente}" restaurado.`, 'success');
             break;
@@ -230,6 +231,56 @@ document.addEventListener('keydown', function(e) {
 // Variáveis de controle da contagem de produção
 let contagemAtiva = false;
 let inicioContagemTimestamp = null;
+
+const STORAGE_KEYS = {
+    pedidos: 'lourdes_pedidos',
+    proximoNumeroPedido: 'lourdes_proximoNumeroPedido',
+    contagemProducao: 'lourdes_contagemProducao'
+};
+
+function salvarEstadoContabilidade() {
+    try {
+        localStorage.setItem(STORAGE_KEYS.pedidos, JSON.stringify(pedidos));
+        localStorage.setItem(STORAGE_KEYS.proximoNumeroPedido, String(proximoNumeroPedido));
+        localStorage.setItem(STORAGE_KEYS.contagemProducao, JSON.stringify({
+            ativa: contagemAtiva,
+            inicioTimestamp: inicioContagemTimestamp
+        }));
+    } catch (err) {
+        console.error('Erro ao salvar estado no localStorage:', err);
+    }
+}
+
+function carregarEstadoContabilidade() {
+    try {
+        const pedidosSalvos = localStorage.getItem(STORAGE_KEYS.pedidos);
+        if (pedidosSalvos) {
+            const parsed = JSON.parse(pedidosSalvos);
+            if (Array.isArray(parsed)) {
+                pedidos = parsed;
+            }
+        }
+
+        const proxNumSalvo = localStorage.getItem(STORAGE_KEYS.proximoNumeroPedido);
+        if (proxNumSalvo !== null) {
+            const num = parseInt(proxNumSalvo, 10);
+            if (!isNaN(num) && num >= 1) {
+                proximoNumeroPedido = num;
+            }
+        } else if (pedidos.length > 0) {
+            proximoNumeroPedido = Math.max(...pedidos.map(p => p.numero || 0)) + 1;
+        }
+
+        const contagemSalva = localStorage.getItem(STORAGE_KEYS.contagemProducao);
+        if (contagemSalva) {
+            const parsedContagem = JSON.parse(contagemSalva);
+            contagemAtiva = Boolean(parsedContagem && parsedContagem.ativa && parsedContagem.inicioTimestamp);
+            inicioContagemTimestamp = contagemAtiva ? parsedContagem.inicioTimestamp : null;
+        }
+    } catch (err) {
+        console.error('Erro ao carregar estado do localStorage:', err);
+    }
+}
 
 // Dados dos Kits Festas (preços normais)
 const kitsFestas = {
@@ -575,13 +626,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
         pedidos.push(novoPedido);
+        salvarEstadoContabilidade();
         atualizarListaPedidos();
 
         // Limpar formulário e produtos
         this.reset();
         produtosPedido = [];
         valorPedidoEditadoManualmente = false;
+        document.getElementById('descricaoBoloContainer').classList.add('hidden');
+        document.getElementById('diversosContainer').classList.add('hidden');
+        document.getElementById('labelQuantidadePedido').textContent = 'Quantidade';
+        document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
+        document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
         atualizarListaProdutosPedido();
+        atualizarPreviewProdutos();
         atualizarPreview();
 
         // Resetar checkbox de pedido pago
@@ -740,6 +798,7 @@ function calcularTotalItemPedidoDiversos() {
 
 
     // Inicialização
+    carregarEstadoContabilidade();
     atualizarListaProdutos();
     atualizarSelectProdutos();
     atualizarSelectProdutosPedido();
@@ -932,6 +991,7 @@ function alternarStatusPagamento(id) {
     const pedido = pedidos.find(p => p.id === id);
     if (pedido) {
         pedido.pago = !pedido.pago;
+        salvarEstadoContabilidade();
         atualizarListaPedidos();
         showNotification(
             pedido.pago ? 'Pedido Pago!' : 'Pedido Pendente!', 
@@ -1168,6 +1228,7 @@ function cancelarPedido(id) {
         function() {
             registrarUndo('cancelarPedido', { pedido: { ...pedido, produtos: [...(pedido.produtos || [])] } });
             pedidos = pedidos.filter(p => p.id !== id);
+            salvarEstadoContabilidade();
             atualizarListaPedidos();
             showNotification('Pedido Cancelado!', `Pedido de ${pedido.cliente} foi cancelado.`, 'error');
         },
@@ -1396,6 +1457,7 @@ function adicionarProdutoAoPedido() {
     const itemPedido = {
         id: produtoId,
         nome: produto.nome,
+        categoria: produto.categoria || 'Outros',
         preco: precoFinal,
         quantidade: quantidade,
         total: total,
@@ -1417,9 +1479,10 @@ function adicionarProdutoAoPedido() {
     document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
     document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
 
-    // Esconder containers
+    // Esconder containers e restaurar label
     document.getElementById('descricaoBoloContainer').classList.add('hidden');
     document.getElementById('diversosContainer').classList.add('hidden');
+    document.getElementById('labelQuantidadePedido').textContent = 'Quantidade';
 
     // Atualizar preview
     atualizarPreviewProdutos();
@@ -1650,11 +1713,20 @@ function inicializarKitsFestas() {
                 selecaoSalgados.classList.remove('hidden');
             } else {
                 selecaoSalgados.classList.add('hidden');
-                // Limpar seleções anteriores
+                // Limpar seleções e quantidades customizadas anteriores
                 const checkboxes = document.querySelectorAll('input[name="salgadosEscolhidos"]');
-                checkboxes.forEach(cb => cb.checked = false);
+                checkboxes.forEach(cb => {
+                    cb.checked = false;
+                    const qtyInput = cb.closest('label').querySelector('input[type="number"]');
+                    if (qtyInput) {
+                        qtyInput.disabled = true;
+                        qtyInput.value = 0;
+                    }
+                });
                 kitAtual.salgadosEscolhidos = [];
+                kitAtual.quantidadesCustom = {};
                 atualizarContadorSalgados();
+                atualizarTotalSalgadosCustom();
             }
             
             atualizarPreviewKit();
@@ -1733,7 +1805,8 @@ function selecionarKit(tamanho) {
     // Mostrar seção de personalização
     document.getElementById('kitPersonalizacao').style.display = 'block';
     
-    // Atualizar preview
+    // Atualizar preview e totais
+    atualizarTotalSalgadosCustom();
     atualizarPreviewKit();
     
     // Validar kit
@@ -2209,6 +2282,7 @@ function limparTudoPedido() {
             atualizarListaProdutosPedido();
 
             // Atualizar preview
+            atualizarPreviewProdutos();
             atualizarPreview();
 
             showNotification('Pedido Limpo!', 'Todas as informações do pedido foram removidas com sucesso.', 'success');
@@ -2235,6 +2309,7 @@ function toggleContagemDia() {
         // Ativar contagem
         contagemAtiva = true;
         inicioContagemTimestamp = new Date().toISOString();
+        salvarEstadoContabilidade();
         
         // Atualizar botão
         const btnIniciarContagem = document.getElementById('btnIniciarContagem');
@@ -2254,6 +2329,9 @@ function toggleContagemDia() {
             const dataInicio = new Date(inicioContagemTimestamp);
             statusContagemTexto.innerHTML = `<span class="text-green-600">✅ Contagem ativa desde: ${dataInicio.toLocaleTimeString('pt-BR')}</span>`;
         }
+
+        const totais = calcularDetalhesProducao();
+        exibirDetalhesProducao(totais);
         
         showNotification('Contagem Iniciada!', 'A contagem de produção foi iniciada. Todos os pedidos feitos a partir de agora serão contabilizados.', 'success');
     }
@@ -2268,6 +2346,7 @@ function reiniciarContagem() {
             // Resetar variáveis
             contagemAtiva = false;
             inicioContagemTimestamp = null;
+            salvarEstadoContabilidade();
 
             // Atualizar botão Iniciar
             const btnIniciarContagem = document.getElementById('btnIniciarContagem');
@@ -2306,109 +2385,118 @@ function reiniciarContagem() {
     );
 }
 
+// Normaliza o nome de um produto comparando sem diferenciação de maiúsculas/minúsculas com o catálogo
+function normalizarNomeProduto(nome) {
+    if (!nome) return '';
+    const limpo = String(nome).trim();
+    const encontrado = produtos.find(p => p.nome && p.nome.toLowerCase() === limpo.toLowerCase());
+    return encontrado ? encontrado.nome : limpo;
+}
+
+// Distribui uma quantidade total inteira proporcionalmente pelos pesos usando o Método do Maior Resto
+function distribuirProporcionalmente(quantidadeTotal, itensComPesos) {
+    const numTotal = Number(quantidadeTotal);
+    if (!numTotal || numTotal <= 0 || !Array.isArray(itensComPesos) || itensComPesos.length === 0) {
+        return [];
+    }
+
+    const totalInt = Math.round(numTotal);
+    if (totalInt <= 0) {
+        return [];
+    }
+
+    const somaPesos = itensComPesos.reduce((sum, item) => sum + (item.peso || 0), 0);
+    if (somaPesos <= 0) {
+        return [];
+    }
+
+    const parciais = itensComPesos.map((item, index) => {
+        const exato = (totalInt * item.peso) / somaPesos;
+        const piso = Math.floor(exato);
+        return {
+            index,
+            tipo: item.tipo,
+            quantidade: piso,
+            resto: exato - piso
+        };
+    });
+
+    let faltante = totalInt - parciais.reduce((sum, p) => sum + p.quantidade, 0);
+    const ordenadosPorResto = [...parciais].sort((a, b) => {
+        if (b.resto !== a.resto) return b.resto - a.resto;
+        return a.index - b.index;
+    });
+
+    for (let i = 0; i < faltante; i++) {
+        ordenadosPorResto[i % ordenadosPorResto.length].quantidade += 1;
+    }
+
+    return parciais
+        .filter(p => p.quantidade > 0)
+        .map(p => ({ tipo: p.tipo, quantidade: p.quantidade }));
+}
+
 // Função para distribuir Salgado Mix em tipos individuais
 function distribuirSalgadoMix(quantidade) {
-    const distribuicao = [
-        { tipo: 'Coxinha', quantidade: 20 },
-        { tipo: 'Risoles de carne', quantidade: 20 },
-        { tipo: 'Bolinha de queijo', quantidade: 20 },
-        { tipo: 'Kibe', quantidade: 20 },
-        { tipo: 'Croquete de presunto e queijo', quantidade: 20 }
-    ];
-    
-    // Se a quantidade for diferente de 100, ajustar a distribuição proporcionalmente
-    if (quantidade !== 100 && quantidade > 0) {
-        const fator = quantidade / 100;
-        return distribuicao.map(d => ({
-            tipo: d.tipo,
-            quantidade: Math.round(d.quantidade * fator)
-        }));
-    }
-    
-    return distribuicao;
+    return distribuirProporcionalmente(quantidade, [
+        { tipo: 'Coxinha', peso: 20 },
+        { tipo: 'Risoles de carne', peso: 20 },
+        { tipo: 'Bolinha de queijo', peso: 20 },
+        { tipo: 'Kibe', peso: 20 },
+        { tipo: 'Croquete de presunto e queijo', peso: 20 }
+    ]);
 }
 
 // Função para distribuir Doce Mix 100un em tipos individuais
-function distribuirDoceMix100(quantidade) {
-    const distribuicao = [
-        { tipo: 'Brigadeiro', quantidade: 20 },
-        { tipo: 'Beijinho', quantidade: 16 },
-        { tipo: 'Dois Amores', quantidade: 16 },
-        { tipo: 'Brigadeiro de Churros', quantidade: 16 },
-        { tipo: 'Leite ninho com nutella', quantidade: 16 },
-        { tipo: 'Surpresa de Uva', quantidade: 16 }
-    ];
-    
-    // Se a quantidade for diferente de 100, ajustar a distribuição proporcionalmente
-    if (quantidade !== 100 && quantidade > 0) {
-        const fator = quantidade / 100;
-        return distribuicao.map(d => ({
-            tipo: d.tipo,
-            quantidade: Math.round(d.quantidade * fator)
-        }));
-    }
-    
-    return distribuicao;
+function distribuirDoceMix100(quantidadeUnidades) {
+    return distribuirProporcionalmente(quantidadeUnidades, [
+        { tipo: 'Brigadeiro', peso: 20 },
+        { tipo: 'Beijinho', peso: 16 },
+        { tipo: 'Dois Amores', peso: 16 },
+        { tipo: 'Brigadeiro de Churros', peso: 16 },
+        { tipo: 'Leite ninho com nutella', peso: 16 },
+        { tipo: 'Surpresa de Uva', peso: 16 }
+    ]);
 }
 
-// Função para distribuir Doce Mix 42un em tipos individuais
-function distribuirDoceMix42(quantidade) {
-    const distribuicao = [
-        { tipo: 'Brigadeiro', quantidade: 7 },
-        { tipo: 'Beijinho', quantidade: 7 },
-        { tipo: 'Dois Amores', quantidade: 7 },
-        { tipo: 'Brigadeiro de Churros', quantidade: 7 },
-        { tipo: 'Leite ninho com nutella', quantidade: 7 },
-        { tipo: 'Surpresa de Uva', quantidade: 7 }
-    ];
-    
-    // Se a quantidade for diferente de 42, ajustar a distribuição proporcionalmente
-    if (quantidade !== 42 && quantidade > 0) {
-        const fator = quantidade / 42;
-        return distribuicao.map(d => ({
-            tipo: d.tipo,
-            quantidade: Math.round(d.quantidade * fator)
-        }));
-    }
-    
-    return distribuicao;
+// Função para distribuir Doce Mix 42un em tipos individuais (composição oficial da caixa: 7 de cada)
+function distribuirDoceMix42(quantidadeUnidades) {
+    return distribuirProporcionalmente(quantidadeUnidades, [
+        { tipo: 'Brigadeiro', peso: 7 },
+        { tipo: 'Beijinho', peso: 7 },
+        { tipo: 'Dois Amores', peso: 7 },
+        { tipo: 'Amendoim', peso: 7 },
+        { tipo: 'Leite ninho com nutella', peso: 7 },
+        { tipo: 'Surpresa de Uva', peso: 7 }
+    ]);
 }
 
 // Função para distribuir Kit Festa salgados (igual ao Salgado Mix)
 function distribuirKitSalgados(quantidadeKit) {
-    // Usar a mesma lógica do salgado mix
     return distribuirSalgadoMix(quantidadeKit);
 }
 
 // Função para distribuir Kit Festa doces (igual ao Doce Mix 42un por caixa)
 function distribuirKitDoces(quantidadeKit, numeroCaixas) {
-    const distribuicao = [];
-    const docePorCaixa = distribuirDoceMix42(42);
-    
-    for (let i = 0; i < numeroCaixas; i++) {
-        for (const doce of docePorCaixa) {
-            distribuicao.push({ tipo: doce.tipo, quantidade: doce.quantidade });
-        }
+    if (numeroCaixas && numeroCaixas > 0) {
+        return distribuirDoceMix42(numeroCaixas * 42);
     }
-    
-    return distribuicao;
+    if (quantidadeKit && quantidadeKit > 0) {
+        return distribuirDoceMix42(quantidadeKit);
+    }
+    return [];
 }
 
 // Função para limpar e registrar o pedido
 function limparERegistrarPedido() {
-    // Primeiro registra o pedidos
     const formPedido = document.getElementById('formPedido');
 
-    // Simular o submit do formulário
     if (produtosPedido.length === 0) {
         showNotification('Erro!', 'Adicione pelo menos um produto ao pedido antes de finalizar.', 'error');
         return;
     }
 
-    // Dispara o evento de submit do formulário
-    // O handler do formulário já limpa automaticamente após registrar
-    // Então não precisa chamar limparTudoPedido() novamente
-    formPedido.dispatchEvent(new Event('submit'));
+    formPedido.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 }
 
 // Função para registrar e limpar (botão Limpar Tudo)
@@ -2424,13 +2512,8 @@ function registrarELimpar() {
         'Registrar Pedido',
         'Deseja REGISTRAR este pedido antes de limpar? Clique em "Sim, Registrar" para registrar ou "Não, apenas limpar" para apenas limpar.',
         function() {
-            // Sim, registrar - dispara o submit do formulário
-            // O handler do formulário já limpa automaticamente após registrar
             const formPedido = document.getElementById('formPedido');
-            formPedido.dispatchEvent(new Event('submit'));
-            
-            // Não precisa chamar limparTudoPedido() aqui - o formulário já faz isso automaticamente
-            showNotification('Pedido Registrado!', 'O pedido foi registrado e o formulário foi limpo.', 'success');
+            formPedido.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         },
         function() {
             // Não, apenas limpar
@@ -2443,118 +2526,195 @@ function registrarELimpar() {
 
 // Função para calcular os detalhes de produção
 function calcularDetalhesProducao() {
-    // Objetos para armazenar os totais
     const totais = {
         pedidosContados: 0,
         salgadosTotais: 0,
         docesTotais: 0,
         boloKgTotal: 0,
+        outrosTotais: 0,
         salgadosPorTipo: {},
-        docesPorTipo: {}
+        docesPorTipo: {},
+        bolosDetalhes: {},
+        outrosPorTipo: {}
     };
 
-    // Filter pedidos made after the start timestamp
+    if (!inicioContagemTimestamp) {
+        return totais;
+    }
+
+    const inicioMs = new Date(inicioContagemTimestamp).getTime();
+    if (isNaN(inicioMs)) {
+        return totais;
+    }
+
+    // Filtrar pedidos feitos a partir do início da contagem
     const pedidosFiltrados = pedidos.filter(pedido => {
-        if (!inicioContagemTimestamp) return false;
-        return pedido.dataCriacao && pedido.dataCriacao >= inicioContagemTimestamp;
+        if (!pedido.dataCriacao) return false;
+        const criacaoMs = new Date(pedido.dataCriacao).getTime();
+        return !isNaN(criacaoMs) && criacaoMs >= inicioMs;
     });
 
-    // Contar total de pedidos que serão produzidos
     totais.pedidosContados = pedidosFiltrados.length;
 
-// Process each order
+    const adicionarSalgado = (nome, qty) => {
+        if (!qty || qty <= 0) return;
+        const chave = normalizarNomeProduto(nome);
+        totais.salgadosTotais += qty;
+        totais.salgadosPorTipo[chave] = (totais.salgadosPorTipo[chave] || 0) + qty;
+    };
+
+    const adicionarDoce = (nome, qty) => {
+        if (!qty || qty <= 0) return;
+        const chave = normalizarNomeProduto(nome);
+        totais.docesTotais += qty;
+        totais.docesPorTipo[chave] = (totais.docesPorTipo[chave] || 0) + qty;
+    };
+
+    const adicionarBolo = (label, kg) => {
+        if (!kg || kg <= 0) return;
+        totais.boloKgTotal += kg;
+        totais.bolosDetalhes[label] = (totais.bolosDetalhes[label] || 0) + kg;
+    };
+
     for (const pedido of pedidosFiltrados) {
-        // Process each product in the order
-        for (const item of pedido.produtos) {
-            // Find the product info from our products array
+        const itens = Array.isArray(pedido.produtos) ? pedido.produtos : [];
+        for (const item of itens) {
             const produtoInfo = produtos.find(p => p.id === item.id);
-            
-            // Handle kits
+
+            // Tratar Kits Festas
             if (item.isKit && item.kitDetalhes) {
                 const kit = kitsFestas[item.kitDetalhes.tamanho];
                 if (!kit) continue;
-                
-                // === DISTRIBUIR SALGADOS DO KIT (igual ao Salgado Mix) ===
-                const salgadosKit = distribuirKitSalgados(kit.salgados);
+
+                const qtyKit = item.quantidade || 1;
+
+                // Salgados do kit (escolha do cliente vs sortidos)
+                let salgadosKit = [];
+                if (
+                    item.kitDetalhes.tipoSalgados === 'escolha' &&
+                    Array.isArray(item.kitDetalhes.salgadosEscolhidos) &&
+                    item.kitDetalhes.salgadosEscolhidos.length > 0
+                ) {
+                    const customMap = item.kitDetalhes.quantidadesCustom || {};
+                    const totalCustom = item.kitDetalhes.salgadosEscolhidos.reduce(
+                        (sum, s) => sum + (parseInt(customMap[s]) || 0),
+                        0
+                    );
+
+                    if (totalCustom === kit.salgados) {
+                        salgadosKit = item.kitDetalhes.salgadosEscolhidos
+                            .map(s => ({
+                                tipo: s,
+                                quantidade: (parseInt(customMap[s]) || 0) * qtyKit
+                            }))
+                            .filter(s => s.quantidade > 0);
+                    } else {
+                        salgadosKit = calcularDistribuicaoSalgados(
+                            kit.salgados,
+                            item.kitDetalhes.salgadosEscolhidos
+                        ).map(s => ({
+                            tipo: s.tipo,
+                            quantidade: s.quantidade * qtyKit
+                        }));
+                    }
+                } else {
+                    salgadosKit = distribuirKitSalgados(kit.salgados * qtyKit);
+                }
+
                 for (const salgado of salgadosKit) {
-                    totais.salgadosTotais += salgado.quantidade;
-                    totais.salgadosPorTipo[salgado.tipo] = (totais.salgadosPorTipo[salgado.tipo] || 0) + salgado.quantidade;
+                    adicionarSalgado(salgado.tipo, salgado.quantidade);
                 }
-                
-                // === DISTRIBUIR DOCES DO KIT (igual ao Doce Mix 42un por caixa) ===
-                const docesKit = distribuirKitDoces(kit.doces, kit.caixasDoces);
+
+                // Doces do kit (42un por caixa)
+                const docesKit = distribuirKitDoces(kit.doces * qtyKit, kit.caixasDoces * qtyKit);
                 for (const doce of docesKit) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
+                    adicionarDoce(doce.tipo, doce.quantidade);
                 }
-                
-                // === INCLUIR BOLO DO KIT ===
-                // Extrair kg do bolo do kit (ex: "1,5kg" -> 1.5)
+
+                // Bolo do kit
                 const boloKg = parseFloat(kit.bolo.replace('kg', '').replace(',', '.'));
-                if (!isNaN(boloKg)) {
-                    totais.boloKgTotal += boloKg;
+                if (!isNaN(boloKg) && boloKg > 0) {
+                    const saborTexto = item.kitDetalhes.sabor ? item.kitDetalhes.sabor : 'Sem sabor';
+                    adicionarBolo(`Kit ${kit.pessoas}p - ${saborTexto}`, boloKg * qtyKit);
                 }
                 continue;
             }
-            
-            // Skip if product not found
-            if (!produtoInfo) continue;
-            
-            // Get the category from product info
-            const categoria = produtoInfo.categoria;
-            const nomeProduto = item.nome;
-            const quantidade = item.quantidade || 0;
-            
-            // === TRATAR SALGADO MIX ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'salgado mix') {
-                // Distribuir em tipos individuais
+
+            const categoria = item.categoria || (produtoInfo && produtoInfo.categoria) || 'Outros';
+            const nomeProduto = item.nome || (produtoInfo && produtoInfo.nome) || '';
+            const nomeLower = nomeProduto.toLowerCase().trim();
+            const quantidade = Number(item.quantidade) || 0;
+            if (quantidade <= 0) continue;
+
+            // Salgado Mix (vendido por unidade)
+            if (nomeLower === 'salgado mix') {
                 const salgadosDistribuidos = distribuirSalgadoMix(quantidade);
                 for (const salgado of salgadosDistribuidos) {
-                    totais.salgadosTotais += salgado.quantidade;
-                    totais.salgadosPorTipo[salgado.tipo] = (totais.salgadosPorTipo[salgado.tipo] || 0) + salgado.quantidade;
+                    adicionarSalgado(salgado.tipo, salgado.quantidade);
                 }
                 continue;
             }
-            
-            // === TRATAR DOCE MIX 100UN ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'caixa doce mix 100un') {
-                // Distribuir em tipos individuais (100un)
-                const docesDistribuidos = distribuirDoceMix100(quantidade);
+
+            // Doce Mix avulso (vendido por unidade)
+            if (nomeLower === 'doce mix') {
+                const docesDistribuidos = quantidade % 42 === 0
+                    ? distribuirDoceMix42(quantidade)
+                    : distribuirDoceMix100(quantidade);
                 for (const doce of docesDistribuidos) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
+                    adicionarDoce(doce.tipo, doce.quantidade);
                 }
                 continue;
             }
-            
-            // === TRATAR DOCE MIX 42UN ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'caixa doce mix 42un') {
-                // Distribuir em tipos individuais (42un)
-                const docesDistribuidos = distribuirDoceMix42(quantidade);
+
+            // Caixa Doce Mix 100un (vendido por caixa de 100 unidades)
+            if (nomeLower === 'caixa doce mix 100un') {
+                const docesDistribuidos = distribuirDoceMix100(quantidade * 100);
                 for (const doce of docesDistribuidos) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
+                    adicionarDoce(doce.tipo, doce.quantidade);
                 }
                 continue;
             }
-            
-            // Check if it's Bolo (special case - counted in KG)
-            if (nomeProduto && nomeProduto.toLowerCase() === 'bolo') {
-                totais.boloKgTotal += quantidade;
+
+            // Caixa Doce Mix 42un (vendido por caixa de 42 unidades)
+            if (nomeLower === 'caixa doce mix 42un') {
+                const docesDistribuidos = distribuirDoceMix42(quantidade * 42);
+                for (const doce of docesDistribuidos) {
+                    adicionarDoce(doce.tipo, doce.quantidade);
+                }
                 continue;
             }
-            
-            // Categorize based on type
+
+            // Bolo avulso (contabilizado em KG)
+            if (nomeLower === 'bolo') {
+                const labelBolo = item.descricaoBolo && item.descricaoBolo.trim()
+                    ? `Bolo - ${item.descricaoBolo.trim()}`
+                    : 'Bolo (sem sabor)';
+                adicionarBolo(labelBolo, quantidade);
+                continue;
+            }
+
+            // DIVERSOS ou categorias customizadas
+            if (nomeProduto === 'DIVERSOS' || categoria === 'Diversos' || (categoria !== 'Salgados' && categoria !== 'Doces')) {
+                const nomeOutros = (item.nomePersonalizado || nomeProduto || 'Item diverso').trim();
+                totais.outrosTotais += quantidade;
+                totais.outrosPorTipo[nomeOutros] = (totais.outrosPorTipo[nomeOutros] || 0) + quantidade;
+                continue;
+            }
+
             if (categoria === 'Salgados') {
-                totais.salgadosTotais += quantidade;
-                totais.salgadosPorTipo[nomeProduto] = (totais.salgadosPorTipo[nomeProduto] || 0) + quantidade;
+                adicionarSalgado(nomeProduto, quantidade);
             } else if (categoria === 'Doces') {
-                totais.docesTotais += quantidade;
-                totais.docesPorTipo[nomeProduto] = (totais.docesPorTipo[nomeProduto] || 0) + quantidade;
+                adicionarDoce(nomeProduto, quantidade);
             }
         }
     }
-    
+
+    // Evitar imprecisão de ponto flutuante em somas de KG
+    totais.boloKgTotal = Math.round(totais.boloKgTotal * 100) / 100;
+    for (const chave of Object.keys(totais.bolosDetalhes)) {
+        totais.bolosDetalhes[chave] = Math.round(totais.bolosDetalhes[chave] * 100) / 100;
+    }
+
     return totais;
 }
 
@@ -2620,39 +2780,66 @@ function abrirModalDetalhes() {
     }
 }
 
+function formatarKgBolo(kg) {
+    return (Number(kg) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
 // Função auxiliar para exibir os detalhes de produção no modal
 function exibirDetalhesProducao(totais) {
     const detalhesConteudo = document.getElementById('detalhesConteudo');
     
     if (!detalhesConteudo) return;
     
-    // Build HTML for salgados
+    // Salgados
     let salgadosHtml = '';
     if (Object.keys(totais.salgadosPorTipo).length > 0) {
-        const salgadosOrdenados = Object.entries(totais.salgadosPorTipo)
-            .sort((a, b) => b[1] - a[1]);
-        
-        salgadosHtml = salgadosOrdenados
+        salgadosHtml = Object.entries(totais.salgadosPorTipo)
+            .sort((a, b) => b[1] - a[1])
             .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
             .join('');
     } else {
         salgadosHtml = '<p class="text-gray-500 italic">Nenhum salgado registrado</p>';
     }
     
-    // Build HTML for doces
+    // Doces
     let docesHtml = '';
     if (Object.keys(totais.docesPorTipo).length > 0) {
-        const docesOrdenados = Object.entries(totais.docesPorTipo)
-            .sort((a, b) => b[1] - a[1]);
-        
-        docesHtml = docesOrdenados
+        docesHtml = Object.entries(totais.docesPorTipo)
+            .sort((a, b) => b[1] - a[1])
             .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
             .join('');
     } else {
         docesHtml = '<p class="text-gray-500 italic">Nenhum doce registrado</p>';
     }
+
+    // Bolos por sabor (exibe apenas quando houver)
+    const bolosEntries = Object.entries(totais.bolosDetalhes || {});
+    const bolosSecaoHtml = bolosEntries.length > 0 ? `
+        <div class="bg-white p-3 rounded border border-gray-200">
+            <h4 class="font-semibold text-green-600 mb-2">🎂 Bolos por Sabor:</h4>
+            <div class="space-y-1 text-sm">
+                ${bolosEntries
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([sabor, kg]) => `<div class="flex justify-between"><span>${sabor}</span><span class="font-bold">${formatarKgBolo(kg)} kg</span></div>`)
+                    .join('')}
+            </div>
+        </div>
+    ` : '';
+
+    // Outros / Diversos (exibe apenas quando houver)
+    const outrosEntries = Object.entries(totais.outrosPorTipo || {});
+    const outrosSecaoHtml = outrosEntries.length > 0 ? `
+        <div class="bg-white p-3 rounded border border-gray-200">
+            <h4 class="font-semibold text-purple-600 mb-2">📌 Outros / Diversos:</h4>
+            <div class="space-y-1 text-sm">
+                ${outrosEntries
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
+                    .join('')}
+            </div>
+        </div>
+    ` : '';
     
-    // Render the content
     detalhesConteudo.innerHTML = `
         <!-- Resumo Geral -->
         <div class="bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-lg border border-pink-200 mb-4">
@@ -2671,7 +2858,7 @@ function exibirDetalhesProducao(totais) {
                     <div class="text-xs text-gray-600">Doces</div>
                 </div>
                 <div class="bg-white p-2 rounded shadow-sm">
-                    <div class="text-2xl font-bold text-green-600">${totais.boloKgTotal}</div>
+                    <div class="text-2xl font-bold text-green-600">${formatarKgBolo(totais.boloKgTotal)}</div>
                     <div class="text-xs text-gray-600">KG Bolo</div>
                 </div>
             </div>
@@ -2699,6 +2886,9 @@ function exibirDetalhesProducao(totais) {
             <h4 class="font-semibold text-yellow-700 mb-2">🍬 Doces por Tipo:</h4>
             <div class="space-y-1 text-sm">${docesHtml}</div>
         </div>
+
+        ${bolosSecaoHtml}
+        ${outrosSecaoHtml}
     `;
 }
 
@@ -2721,120 +2911,24 @@ function gerarConteudoRelatorioProducao() {
     const dataRelatorio = new Date();
     dataRelatorio.setDate(dataRelatorio.getDate() + 1);
 
-    // Objetos para armazenar os totais
-    const totais = {
-        pedidosContados: 0,
-        salgadosTotais: 0,
-        docesTotais: 0,
-        boloKgTotal: 0,
-        salgadosPorTipo: {},
-        docesPorTipo: {}
-    };
+    const totais = calcularDetalhesProducao();
 
-    // Filter pedidos made after the start timestamp
-    const pedidosFiltrados = pedidos.filter(pedido => {
-        if (!inicioContagemTimestamp) return false;
-        return pedido.dataCriacao && pedido.dataCriacao >= inicioContagemTimestamp;
-    });
+    const secaoBolos = Object.keys(totais.bolosDetalhes).length > 0
+        ? `\n🎂 Bolos por Sabor:\n${Object.entries(totais.bolosDetalhes)
+            .sort((a, b) => b[1] - a[1])
+            .map(([sabor, kg]) => `${sabor}: ${formatarKgBolo(kg)} kg`)
+            .join('\n')}\n`
+        : '';
 
-    // Contar total de pedidos que serão produzidos
-    totais.pedidosContados = pedidosFiltrados.length;
-
-    // Process each order
-    for (const pedido of pedidosFiltrados) {
-        // Process each product in the order
-        for (const item of pedido.produtos) {
-            // Find the product info from our products array
-            const produtoInfo = produtos.find(p => p.id === item.id);
-
-            // Handle kits
-            if (item.isKit && item.kitDetalhes) {
-                const kit = kitsFestas[item.kitDetalhes.tamanho];
-                if (!kit) continue;
-
-                // === DISTRIBUIR SALGADOS DO KIT (igual ao Salgado Mix) ===
-                const salgadosKit = distribuirKitSalgados(kit.salgados);
-                for (const salgado of salgadosKit) {
-                    totais.salgadosTotais += salgado.quantidade;
-                    totais.salgadosPorTipo[salgado.tipo] = (totais.salgadosPorTipo[salgado.tipo] || 0) + salgado.quantidade;
-                }
-
-                // === DISTRIBUIR DOCES DO KIT (igual ao Doce Mix 42un por caixa) ===
-                const docesKit = distribuirKitDoces(kit.doces, kit.caixasDoces);
-                for (const doce of docesKit) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
-                }
-
-                // === INCLUIR BOLO DO KIT ===
-                // Extrair kg do bolo do kit (ex: "1,5kg" -> 1.5)
-                const boloKg = parseFloat(kit.bolo.replace('kg', '').replace(',', '.'));
-                if (!isNaN(boloKg)) {
-                    totais.boloKgTotal += boloKg;
-                }
-                continue;
-            }
-
-            // Skip if product not found
-            if (!produtoInfo) continue;
-
-            // Get the category from product info
-            const categoria = produtoInfo.categoria;
-            const nomeProduto = item.nome;
-            const quantidade = item.quantidade || 0;
-
-            // === TRATAR SALGADO MIX ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'salgado mix') {
-                // Distribuir em tipos individuais
-                const salgadosDistribuidos = distribuirSalgadoMix(quantidade);
-                for (const salgado of salgadosDistribuidos) {
-                    totais.salgadosTotais += salgado.quantidade;
-                    totais.salgadosPorTipo[salgado.tipo] = (totais.salgadosPorTipo[salgado.tipo] || 0) + salgado.quantidade;
-                }
-                continue;
-            }
-
-            // === TRATAR DOCE MIX 100UN ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'caixa doce mix 100un') {
-                // Distribuir em tipos individuais (100un)
-                const docesDistribuidos = distribuirDoceMix100(quantidade);
-                for (const doce of docesDistribuidos) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
-                }
-                continue;
-            }
-
-            // === TRATAR DOCE MIX 42UN ===
-            if (nomeProduto && nomeProduto.toLowerCase() === 'caixa doce mix 42un') {
-                // Distribuir em tipos individuais (42un)
-                const docesDistribuidos = distribuirDoceMix42(quantidade);
-                for (const doce of docesDistribuidos) {
-                    totais.docesTotais += doce.quantidade;
-                    totais.docesPorTipo[doce.tipo] = (totais.docesPorTipo[doce.tipo] || 0) + doce.quantidade;
-                }
-                continue;
-            }
-
-            // Check if it's Bolo (special case - counted in KG)
-            if (nomeProduto && nomeProduto.toLowerCase() === 'bolo') {
-                totais.boloKgTotal += quantidade;
-                continue;
-            }
-
-            // Categorize based on type
-            if (categoria === 'Salgados') {
-                totais.salgadosTotais += quantidade;
-                totais.salgadosPorTipo[nomeProduto] = (totais.salgadosPorTipo[nomeProduto] || 0) + quantidade;
-            } else if (categoria === 'Doces') {
-                totais.docesTotais += quantidade;
-                totais.docesPorTipo[nomeProduto] = (totais.docesPorTipo[nomeProduto] || 0) + quantidade;
-            }
-        }
-    }
+    const secaoOutros = Object.keys(totais.outrosPorTipo).length > 0
+        ? `\n📌 Outros / Diversos:\n${Object.entries(totais.outrosPorTipo)
+            .sort((a, b) => b[1] - a[1])
+            .map(([nome, qty]) => `${nome}: ${qty}`)
+            .join('\n')}\n`
+        : '';
 
     // Gerar conteúdo do relatório
-    let conteudo = `RELATÓRIO DE PRODUÇÃO - SISTEMA CONFEITARIA LOURDES
+    const conteudo = `RELATÓRIO DE PRODUÇÃO - SISTEMA CONFEITARIA LOURDES
 Data: ${dataRelatorio.toLocaleDateString('pt-BR')}
 Hora: ${new Date().toLocaleTimeString('pt-BR')}
 ==================================================
@@ -2843,7 +2937,7 @@ Hora: ${new Date().toLocaleTimeString('pt-BR')}
 Pedidos Contados: ${totais.pedidosContados}
 Salgados Totais: ${totais.salgadosTotais}
 Doces Totais: ${totais.docesTotais}
-KG Bolo: ${totais.boloKgTotal.toFixed(2)}
+KG Bolo: ${formatarKgBolo(totais.boloKgTotal)}
 
 📦 Pedidos a Produzir:
 Total de pedidos contabilizados: ${totais.pedidosContados}
@@ -2863,7 +2957,7 @@ ${Object.keys(totais.docesPorTipo).length > 0
         .sort((a, b) => b[1] - a[1])
         .map(([nome, qty]) => `${nome}: ${qty}`)
         .join('\n')
-    : 'Nenhum doce registrado'}
+    : 'Nenhum doce registrado'}${secaoBolos}${secaoOutros}
 `;
 
     return conteudo;
@@ -2878,6 +2972,7 @@ function baixarRelatorioProducao() {
 
     const conteudo = gerarConteudoRelatorioProducao();
     const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const hoje = new Date();
     const dataFormatada = hoje.toLocaleDateString('pt-BR').replace(/\//g, '-');
     const horaFormatada = hoje.toLocaleTimeString('pt-BR').replace(/:/g, '-');
@@ -2885,13 +2980,14 @@ function baixarRelatorioProducao() {
 
     // Criar link de download
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
+    link.href = url;
     link.download = nomeArquivo;
 
     // Adicionar ao documento, clicar e remover
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     showNotification('Sucesso!', `Relatório baixado como ${nomeArquivo}`, 'success');
 }
@@ -2906,10 +3002,126 @@ async function copiarRelatorioProducao() {
     const conteudo = gerarConteudoRelatorioProducao();
 
     try {
-        await navigator.clipboard.writeText(conteudo);
-        showNotification('Sucesso!', 'Relatório copiado para a área de transferência', 'success');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(conteudo);
+            showNotification('Sucesso!', 'Relatório copiado para a área de transferência', 'success');
+            return;
+        }
+        throw new Error('Clipboard API indisponível');
     } catch (err) {
+        try {
+            const textarea = document.createElement('textarea');
+            textarea.value = conteudo;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            const copiado = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            if (copiado) {
+                showNotification('Sucesso!', 'Relatório copiado para a área de transferência', 'success');
+                return;
+            }
+        } catch (fallbackErr) {
+            console.error('Falha no fallback de cópia: ', fallbackErr);
+        }
         showNotification('Erro!', 'Falha ao copiar para a área de transferência', 'error');
         console.error('Falha ao copiar: ', err);
+    }
+}
+
+function escaparHtml(texto) {
+    return String(texto ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function gerarHtmlRelatorioImpressao() {
+    const dataRelatorio = new Date();
+    dataRelatorio.setDate(dataRelatorio.getDate() + 1);
+    const totais = calcularDetalhesProducao();
+
+    const montarLinhas = (obj, vazioTexto, formatarValor = v => String(v)) => {
+        const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
+        if (entries.length === 0) {
+            return `<div class="relatorio-linha"><span>${escaparHtml(vazioTexto)}</span></div>`;
+        }
+        return entries
+            .map(([nome, valor]) => `<div class="relatorio-linha"><span>${escaparHtml(nome)}</span><span>${escaparHtml(formatarValor(valor))}</span></div>`)
+            .join('');
+    };
+
+    const secaoBolos = Object.keys(totais.bolosDetalhes).length > 0 ? `
+        <div class="relatorio-secao">
+            <div class="relatorio-secao-titulo">BOLOS POR SABOR</div>
+            ${montarLinhas(totais.bolosDetalhes, '', kg => `${formatarKgBolo(kg)} kg`)}
+        </div>
+    ` : '';
+
+    const secaoOutros = Object.keys(totais.outrosPorTipo).length > 0 ? `
+        <div class="relatorio-secao">
+            <div class="relatorio-secao-titulo">OUTROS / DIVERSOS</div>
+            ${montarLinhas(totais.outrosPorTipo, '')}
+        </div>
+    ` : '';
+
+    return `
+        <div class="relatorio-titulo">RELATORIO DE PRODUCAO</div>
+        <div class="relatorio-meta">
+            <div class="relatorio-linha"><span>DATA:</span><span>${escaparHtml(dataRelatorio.toLocaleDateString('pt-BR'))}</span></div>
+            <div class="relatorio-linha"><span>HORA:</span><span>${escaparHtml(new Date().toLocaleTimeString('pt-BR'))}</span></div>
+        </div>
+        <div class="relatorio-secao">
+            <div class="relatorio-secao-titulo">RESUMO</div>
+            <div class="relatorio-linha"><span>PEDIDOS:</span><span>${totais.pedidosContados}</span></div>
+            <div class="relatorio-linha"><span>SALGADOS:</span><span>${totais.salgadosTotais}</span></div>
+            <div class="relatorio-linha"><span>DOCES:</span><span>${totais.docesTotais}</span></div>
+            <div class="relatorio-linha"><span>KG BOLO:</span><span>${escaparHtml(formatarKgBolo(totais.boloKgTotal))}</span></div>
+        </div>
+        <div class="relatorio-secao">
+            <div class="relatorio-secao-titulo">SALGADOS POR TIPO</div>
+            ${montarLinhas(totais.salgadosPorTipo, 'NENHUM SALGADO')}
+        </div>
+        <div class="relatorio-secao">
+            <div class="relatorio-secao-titulo">DOCES POR TIPO</div>
+            ${montarLinhas(totais.docesPorTipo, 'NENHUM DOCE')}
+        </div>
+        ${secaoBolos}
+        ${secaoOutros}
+    `;
+}
+
+// Função para imprimir o relatório de produção com as mesmas dimensões da comanda
+function imprimirRelatorioProducao() {
+    if (!contagemAtiva || !inicioContagemTimestamp) {
+        showNotification('Erro!', 'Ative a contagem do dia para imprimir o relatório.', 'error');
+        return;
+    }
+
+    const container = document.getElementById('relatorioImpressao');
+    if (!container) {
+        showNotification('Erro!', 'Área de impressão do relatório não encontrada.', 'error');
+        return;
+    }
+
+    container.innerHTML = gerarHtmlRelatorioImpressao();
+    document.body.classList.add('printing-relatorio');
+
+    const limpar = () => {
+        document.body.classList.remove('printing-relatorio');
+    };
+
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('afterprint', limpar, { once: true });
+    }
+
+    try {
+        window.print();
+    } finally {
+        setTimeout(limpar, 500);
     }
 }
