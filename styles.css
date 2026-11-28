@@ -944,6 +944,37 @@ table {
     text-transform: uppercase;
 }
 
+/* Status de pagamento na tabela de pedidos */
+.status-pago,
+.status-pendente {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.status-pago {
+  background-color: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.status-pendente {
+  background-color: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.status-pago-texto {
+  color: #16a34a !important;
+}
+
 /* ============================================
    DARK MODE - SistemaLourdes
    Importante: NÃO afeta o preview da comanda (#previewNotinha, .kitchen-receipt)
@@ -954,30 +985,39 @@ table {
   --dm-bg-primary: #ffffff;
   --dm-bg-secondary: #f9fafb;
   --dm-bg-tertiary: #f3f4f6;
+  --dm-bg-elevated: #e5e7eb;
   --dm-text-primary: #111827;
   --dm-text-secondary: #374151;
   --dm-text-muted: #6b7280;
   --dm-border-color: #e5e7eb;
   --dm-accent: #db2777;
+  --dm-accent-strong: #db2777;
   --dm-accent-light: #fdf2f8;
+  --dm-accent-border: #fbcfe8;
   --dm-card-bg: #ffffff;
   --dm-input-bg: #ffffff;
   --dm-input-border: #d1d5db;
-  --dm-success: #22c55e;
+  --dm-success: #16a34a;
 }
 
 body.dark-mode {
-  --dm-bg-primary: #111827;
-  --dm-bg-secondary: #1f2937;
-  --dm-bg-tertiary: #374151;
-  --dm-text-primary: #f9fafb;
-  --dm-text-secondary: #e5e7eb;
-  --dm-text-muted: #9ca3af;
-  --dm-border-color: #374151;
-  --dm-accent-light: #4c0519;
-  --dm-card-bg: #1f2937;
-  --dm-input-bg: #374151;
-  --dm-input-border: #4b5563;
+  color-scheme: dark;
+  --dm-bg-primary: #0f172a;
+  --dm-bg-secondary: #162032;
+  --dm-bg-tertiary: #293548;
+  --dm-bg-elevated: #334155;
+  --dm-text-primary: #f8fafc;
+  --dm-text-secondary: #e2e8f0;
+  --dm-text-muted: #94a3b8;
+  --dm-border-color: #334155;
+  --dm-accent: #f472b6;
+  --dm-accent-strong: #ec4899;
+  --dm-accent-light: rgba(236, 72, 153, 0.14);
+  --dm-accent-border: rgba(244, 114, 182, 0.35);
+  --dm-card-bg: #1e293b;
+  --dm-input-bg: #0f172a;
+  --dm-input-border: #475569;
+  --dm-success: #4ade80;
 }
 
 /* Body e containers principais */
@@ -1000,60 +1040,242 @@ body.dark-mode.bg-gray-50 {
   height: 44px;
   border-radius: 50%;
   border: 2px solid var(--dm-border-color);
-  background-color: var(--dm-bg-secondary);
-  color: var(--dm-text-secondary);
+  background-color: var(--dm-card-bg);
+  color: #475569;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
 #toggleDarkMode:hover {
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
-body.dark-mode #toggleDarkMode {
-  background-color: var(--dm-bg-secondary);
-  border-color: var(--dm-border-color);
-  color: var(--dm-text-primary);
+#toggleDarkMode .fa-moon {
+  color: #475569;
 }
 
 #toggleDarkMode .fa-sun {
   color: #f59e0b;
 }
 
-body.dark-mode #toggleDarkMode .fa-moon {
+body.dark-mode #toggleDarkMode {
+  background-color: var(--dm-card-bg);
+  border-color: var(--dm-input-border);
+  color: var(--dm-text-primary);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode #toggleDarkMode .fa-sun {
   color: #fbbf24;
 }
 
-/* Cards brancos */
+/* Tela de Login (index.html) */
+body.dark-mode.login-bg {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b2e 50%, #2a1529 100%) !important;
+}
+
+body.dark-mode .login-card {
+  background: rgba(30, 41, 59, 0.92) !important;
+  border: 1px solid rgba(71, 85, 105, 0.6) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.dark-mode #toggleSenha {
+  color: var(--dm-text-muted);
+}
+
+body.dark-mode #toggleSenha:hover {
+  color: var(--dm-accent);
+}
+
+/* Superfícies e Hierarquia */
 body.dark-mode .bg-white {
   background-color: var(--dm-card-bg) !important;
 }
 
 body.dark-mode .bg-white.rounded-lg,
 body.dark-mode .bg-white.rounded-lg.shadow-md {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 4px 12px -1px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Header */
-body.dark-mode header h1,
-body.dark-mode header p,
-body.dark-mode .text-gray-600 {
+body.dark-mode .bg-gray-50 {
+  background-color: var(--dm-bg-secondary) !important;
+}
+
+body.dark-mode .bg-gray-50.rounded-lg {
+  border: 1px solid var(--dm-border-color);
+}
+
+body.dark-mode .bg-gray-100 {
+  background-color: var(--dm-bg-tertiary) !important;
+}
+
+body.dark-mode .bg-gray-200 {
+  background-color: var(--dm-bg-elevated) !important;
+}
+
+body.dark-mode .hover\:bg-gray-300:hover {
+  background-color: #475569 !important;
+}
+
+body.dark-mode .bg-pink-50 {
+  background-color: var(--dm-accent-light) !important;
+}
+
+body.dark-mode .bg-pink-50.rounded-lg {
+  border: 1px solid var(--dm-accent-border);
+}
+
+body.dark-mode .bg-green-50 {
+  background-color: rgba(34, 197, 94, 0.14) !important;
+}
+
+body.dark-mode .bg-yellow-50 {
+  background-color: rgba(245, 158, 11, 0.13) !important;
+}
+
+body.dark-mode .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.14) !important;
+}
+
+body.dark-mode .bg-blue-100 {
+  background-color: rgba(59, 130, 246, 0.24) !important;
+}
+
+body.dark-mode .bg-red-100 {
+  background-color: rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Gradientes pastel (Kits Festas e Resumo do Modal Detalhes) */
+body.dark-mode .bg-gradient-to-br.from-pink-50.to-purple-50,
+body.dark-mode .bg-gradient-to-r.from-pink-50.to-purple-50 {
+  background-image: linear-gradient(135deg, #27172b 0%, #1e1b38 100%) !important;
+}
+
+/* Textos - Cores Semânticas Acessíveis */
+body.dark-mode .text-gray-900 {
+  color: var(--dm-text-primary) !important;
+}
+
+body.dark-mode .text-gray-800,
+body.dark-mode .text-gray-700 {
+  color: var(--dm-text-secondary) !important;
+}
+
+body.dark-mode .text-gray-600,
+body.dark-mode .text-gray-500 {
   color: var(--dm-text-muted) !important;
 }
 
-body.dark-mode .text-gray-700,
-body.dark-mode .text-gray-800 {
-  color: var(--dm-text-secondary) !important;
+body.dark-mode .text-pink-500,
+body.dark-mode .text-pink-600,
+body.dark-mode .text-pink-700 {
+  color: var(--dm-accent) !important;
+}
+
+body.dark-mode .text-pink-800,
+body.dark-mode .hover\:text-pink-800:hover,
+body.dark-mode .hover\:text-pink-900:hover,
+body.dark-mode .hover\:text-pink-600:hover {
+  color: #f9a8d4 !important;
+}
+
+body.dark-mode .text-blue-600,
+body.dark-mode .text-blue-700 {
+  color: #60a5fa !important;
+}
+
+body.dark-mode .text-blue-800,
+body.dark-mode .hover\:text-blue-900:hover {
+  color: #93c5fd !important;
+}
+
+body.dark-mode .text-green-600,
+body.dark-mode .text-green-800 {
+  color: #4ade80 !important;
+}
+
+body.dark-mode .hover\:text-green-900:hover {
+  color: #86efac !important;
+}
+
+body.dark-mode .text-yellow-600,
+body.dark-mode .text-yellow-700,
+body.dark-mode .text-yellow-800 {
+  color: #fbbf24 !important;
+}
+
+body.dark-mode .bg-yellow-50 .text-yellow-700 {
+  color: #fde68a !important;
+}
+
+body.dark-mode .text-purple-600 {
+  color: #c084fc !important;
+}
+
+body.dark-mode .hover\:text-purple-900:hover {
+  color: #d8b4fe !important;
+}
+
+body.dark-mode .text-red-500,
+body.dark-mode .text-red-600,
+body.dark-mode .text-red-700 {
+  color: #f87171 !important;
+}
+
+body.dark-mode .hover\:text-red-800:hover,
+body.dark-mode .hover\:text-red-900:hover {
+  color: #fca5a5 !important;
+}
+
+body.dark-mode .text-white {
+  color: #ffffff !important;
+}
+
+/* Bordas e Divisores */
+body.dark-mode .border,
+body.dark-mode .border-t,
+body.dark-mode .border-b,
+body.dark-mode .border-gray-200,
+body.dark-mode .border-gray-300 {
+  border-color: var(--dm-border-color) !important;
+}
+
+body.dark-mode .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--dm-border-color) !important;
+}
+
+body.dark-mode .border-pink-200,
+body.dark-mode .border-pink-300 {
+  border-color: var(--dm-accent-border) !important;
+}
+
+body.dark-mode .border-green-200,
+body.dark-mode .border-green-300 {
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+body.dark-mode .border-yellow-200,
+body.dark-mode .border-yellow-300 {
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+body.dark-mode .border-blue-200 {
+  border-color: rgba(96, 165, 250, 0.35) !important;
+}
+
+body.dark-mode .border-red-400 {
+  border-color: rgba(248, 113, 113, 0.5) !important;
 }
 
 /* Tabs */
 body.dark-mode .tab-btn {
   color: var(--dm-text-muted) !important;
-  border-color: transparent !important;
+  border-bottom-color: transparent !important;
 }
 
 body.dark-mode .tab-btn:hover {
@@ -1061,33 +1283,34 @@ body.dark-mode .tab-btn:hover {
   background-color: var(--dm-bg-tertiary) !important;
 }
 
+body.dark-mode .tab-btn.border-pink-600,
 body.dark-mode .tab-btn.active {
   color: var(--dm-accent) !important;
-  border-color: var(--dm-accent) !important;
+  border-bottom-color: var(--dm-accent-strong) !important;
   background-color: var(--dm-accent-light) !important;
 }
 
-/* Backgrounds */
-body.dark-mode .bg-gray-50 {
-  background-color: var(--dm-bg-secondary) !important;
-}
-
-body.dark-mode .bg-gray-100 {
-  background-color: var(--dm-bg-tertiary) !important;
-}
-
-body.dark-mode .bg-pink-50 {
-  background-color: var(--dm-accent-light) !important;
-}
-
-/* Borders */
-body.dark-mode .border,
-body.dark-mode .border-gray-200,
-body.dark-mode .border-gray-300 {
+/* Toggle Impressão / Copiar Imagem */
+body.dark-mode .inline-flex.bg-gray-100 {
+  background-color: var(--dm-bg-primary) !important;
   border-color: var(--dm-border-color) !important;
 }
 
-/* Inputs */
+body.dark-mode #togglePrintMode,
+body.dark-mode #toggleCopyMode {
+  background-color: transparent !important;
+  color: var(--dm-text-muted) !important;
+  box-shadow: none !important;
+}
+
+body.dark-mode #togglePrintMode.bg-white,
+body.dark-mode #toggleCopyMode.bg-white {
+  background-color: var(--dm-bg-elevated) !important;
+  color: var(--dm-accent) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Inputs, Selects, Textareas e Controles */
 body.dark-mode input[type="text"],
 body.dark-mode input[type="number"],
 body.dark-mode input[type="password"],
@@ -1099,15 +1322,43 @@ body.dark-mode textarea {
   color: var(--dm-text-primary) !important;
 }
 
+body.dark-mode input[type="text"]:focus,
+body.dark-mode input[type="number"]:focus,
+body.dark-mode input[type="password"]:focus,
+body.dark-mode input[type="datetime-local"]:focus,
+body.dark-mode select:focus,
+body.dark-mode textarea:focus {
+  border-color: var(--dm-accent-strong) !important;
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.25) !important;
+  outline: none;
+}
+
+body.dark-mode input:disabled,
+body.dark-mode select:disabled,
+body.dark-mode textarea:disabled {
+  background-color: #0b1120 !important;
+  color: #64748b !important;
+  border-color: #1e293b !important;
+  opacity: 0.65;
+}
+
 body.dark-mode input::placeholder,
 body.dark-mode textarea::placeholder {
   color: var(--dm-text-muted) !important;
 }
 
-/* Select options */
 body.dark-mode select option {
-  background-color: var(--dm-input-bg);
+  background-color: var(--dm-card-bg);
   color: var(--dm-text-primary);
+}
+
+body.dark-mode input[type="checkbox"],
+body.dark-mode input[type="radio"] {
+  accent-color: var(--dm-accent-strong);
+}
+
+body.dark-mode input[type="checkbox"]#pedidoPago {
+  accent-color: #22c55e;
 }
 
 /* Labels */
@@ -1115,7 +1366,24 @@ body.dark-mode label {
   color: var(--dm-text-secondary) !important;
 }
 
-/* Tables */
+body.dark-mode label[for="pedidoPago"] {
+  color: var(--dm-success) !important;
+}
+
+/* Seta do select no mobile / iOS em dark mode */
+@media (max-width: 768px) {
+  body.dark-mode select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  body.dark-mode select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23cbd5e1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e") !important;
+  }
+}
+
+/* Tables e Badges de Status */
 body.dark-mode table {
   color: var(--dm-text-primary);
 }
@@ -1128,6 +1396,10 @@ body.dark-mode table thead th {
   color: var(--dm-text-muted) !important;
 }
 
+body.dark-mode table tbody {
+  background-color: var(--dm-card-bg) !important;
+}
+
 body.dark-mode table tbody tr {
   background-color: var(--dm-card-bg) !important;
   border-color: var(--dm-border-color) !important;
@@ -1137,21 +1409,30 @@ body.dark-mode table tbody tr:hover {
   background-color: var(--dm-bg-tertiary) !important;
 }
 
+body.dark-mode .status-pago {
+  background-color: rgba(34, 197, 94, 0.2) !important;
+  color: #4ade80 !important;
+  border-color: rgba(74, 222, 128, 0.4) !important;
+}
+
+body.dark-mode .status-pendente {
+  background-color: rgba(245, 158, 11, 0.2) !important;
+  color: #fbbf24 !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+}
+
 /* ============================================
    KITS FESTAS
    ============================================ */
 body.dark-mode .kit-card {
-  background-color: var(--dm-card-bg) !important;
+  background: var(--dm-card-bg) !important;
   border-color: var(--dm-border-color) !important;
   color: var(--dm-text-primary) !important;
 }
 
 body.dark-mode .kit-card:hover {
-  border-color: var(--dm-accent) !important;
-}
-
-body.dark-mode .kit-card label {
-  color: var(--dm-text-primary) !important;
+  border-color: var(--dm-accent-strong) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 body.dark-mode .kit-card .text-gray-500,
@@ -1173,38 +1454,28 @@ body.dark-mode .kit-card .font-semibold {
 }
 
 body.dark-mode .kit-option input[type="radio"]:checked + .kit-card {
-  border-color: var(--dm-accent) !important;
-  background-color: var(--dm-accent-light) !important;
+  border-color: var(--dm-accent-strong) !important;
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.24) 0%, rgba(168, 85, 247, 0.2) 100%) !important;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.25) !important;
+}
+
+body.dark-mode .kit-option input[type="radio"]:checked + .kit-card .text-pink-700 {
+  color: #f9a8d4 !important;
+}
+
+body.dark-mode .kit-option input[type="radio"]:checked + .kit-card .text-pink-600 {
+  color: #f472b6 !important;
 }
 
 /* ============================================
-   PEDIDOS - Checkbox Pago
+   PEDIDOS
    ============================================ */
-body.dark-mode input[type="checkbox"]#pedidoPago {
-  accent-color: var(--dm-success);
-}
-
-body.dark-mode label[for="pedidoPago"] {
-  color: var(--dm-success) !important;
-}
-
-/* Depósito/Pago */
 body.dark-mode #depositoPedido {
   background-color: var(--dm-input-bg) !important;
   border-color: var(--dm-input-border) !important;
   color: var(--dm-text-primary) !important;
 }
 
-/* Badges */
-body.dark-mode .bg-red-100 {
-  background-color: rgba(239, 68, 68, 0.2) !important;
-}
-
-body.dark-mode .text-red-700 {
-  color: #f87171 !important;
-}
-
-/* Total do pedido */
 body.dark-mode .bg-pink-50 .text-pink-700,
 body.dark-mode .bg-pink-50 .text-pink-600 {
   color: var(--dm-accent) !important;
@@ -1215,13 +1486,12 @@ body.dark-mode .bg-pink-50 .text-3xl {
   color: var(--dm-accent) !important;
 }
 
-/* Lista de produtos do pedido */
 body.dark-mode #produtosPedidoLista {
-  background-color: var(--dm-card-bg) !important;
+  background-color: var(--dm-bg-primary) !important;
   border-color: var(--dm-border-color) !important;
 }
 
-body.dark-mode #produtosPedidoLista p {
+body.dark-mode #produtosPedidoLista > p {
   color: var(--dm-text-muted) !important;
 }
 
@@ -1229,17 +1499,18 @@ body.dark-mode #produtosPedidoLista p {
    MODAIS
    ============================================ */
 body.dark-mode .confirmation-modal {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+  background-color: rgba(2, 6, 23, 0.78) !important;
 }
 
 body.dark-mode .confirmation-modal-content {
   background-color: var(--dm-card-bg) !important;
   color: var(--dm-text-primary) !important;
   border: 1px solid var(--dm-border-color) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6) !important;
 }
 
 body.dark-mode .confirmation-modal-icon {
-  background-color: var(--dm-bg-tertiary) !important;
+  background: var(--dm-bg-tertiary) !important;
 }
 
 body.dark-mode .confirmation-modal-title {
@@ -1250,20 +1521,42 @@ body.dark-mode .confirmation-modal-message {
   color: var(--dm-text-muted) !important;
 }
 
-body.dark-mode .confirmation-modal-button {
-  background-color: var(--dm-bg-tertiary) !important;
+body.dark-mode .confirmation-modal-button.cancel {
+  background: var(--dm-bg-elevated) !important;
   color: var(--dm-text-primary) !important;
-  border-color: var(--dm-border-color) !important;
+  border-color: var(--dm-input-border) !important;
 }
 
-body.dark-mode .confirmation-modal-button:hover {
-  background-color: var(--dm-bg-secondary) !important;
+body.dark-mode .confirmation-modal-button.cancel:hover {
+  background: #475569 !important;
 }
 
 body.dark-mode .confirmation-modal-button.confirm {
-  background-color: var(--dm-accent) !important;
-  color: white !important;
-  border-color: var(--dm-accent) !important;
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+body.dark-mode .confirmation-modal-button.confirm:hover {
+  background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%) !important;
+}
+
+/* Modal de Detalhes de Produção */
+body.dark-mode #modalDetalhes .confirmation-modal-icon {
+  background: rgba(139, 92, 246, 0.2) !important;
+}
+
+body.dark-mode #modalDetalhes .confirmation-modal-icon i {
+  color: #c4b5fd !important;
+}
+
+body.dark-mode #modalDetalhes .confirmation-modal-title {
+  color: #c4b5fd !important;
+}
+
+body.dark-mode #modalDetalhes #detalhesConteudo .bg-white {
+  background-color: var(--dm-bg-secondary) !important;
+  border-color: var(--dm-border-color) !important;
 }
 
 /* ============================================
@@ -1272,37 +1565,90 @@ body.dark-mode .confirmation-modal-button.confirm {
 body.dark-mode .notification {
   background-color: var(--dm-card-bg) !important;
   color: var(--dm-text-primary) !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid var(--dm-border-color);
+  border-left-width: 4px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
 }
 
 body.dark-mode .notification-message {
   color: var(--dm-text-muted) !important;
 }
 
+body.dark-mode .notification-close {
+  color: var(--dm-text-muted) !important;
+}
+
 body.dark-mode .notification-close:hover {
   background: var(--dm-bg-tertiary) !important;
+  color: var(--dm-text-primary) !important;
 }
 
 /* ============================================
    SCROLLBAR
    ============================================ */
 body.dark-mode ::-webkit-scrollbar-track {
-  background: var(--dm-bg-tertiary);
+  background: var(--dm-bg-primary);
 }
 
 body.dark-mode ::-webkit-scrollbar-thumb {
+  background: var(--dm-bg-elevated);
+}
+
+body.dark-mode ::-webkit-scrollbar-thumb:hover {
   background: var(--dm-text-muted);
 }
 
 /* ============================================
-   PREVIEW COMANDA - SEMPRE LIGHT MODE
+   PREVIEW COMANDA - SEMPRE LIGHT MODE FIEL
    Importante: Estes elementos são EXCLUÍDOS do dark mode
    ============================================ */
 body.dark-mode #previewNotinha,
-body.dark-mode #previewNotinha * {
+body.dark-mode .kitchen-receipt {
+  color-scheme: light;
   background-color: #ffffff !important;
   color: #111827 !important;
-  border-color: #e5e7eb !important;
+  border-color: #333333 !important;
+}
+
+body.dark-mode #previewNotinha #comandaHeader {
+  border-color: #9ca3af !important;
+}
+
+body.dark-mode #previewNotinha .border-gray-300 {
+  border-color: #d1d5db !important;
+}
+
+body.dark-mode #previewNotinha .bg-gray-200 {
+  background-color: #e5e7eb !important;
+  color: #111827 !important;
+}
+
+body.dark-mode #previewNotinha .bg-green-200 {
+  background-color: #bbf7d0 !important;
+  color: #111827 !important;
+}
+
+body.dark-mode #previewNotinha .bg-green-50 {
+  background-color: #f0fdf4 !important;
+  color: #111827 !important;
+}
+
+body.dark-mode #previewNotinha .border-green-300 {
+  border-color: #86efac !important;
+}
+
+body.dark-mode #previewNotinha .bg-yellow-200 {
+  background-color: #fef08a !important;
+  color: #111827 !important;
+}
+
+body.dark-mode #previewNotinha .bg-yellow-50 {
+  background-color: #fefce8 !important;
+  color: #111827 !important;
+}
+
+body.dark-mode #previewNotinha .border-yellow-300 {
+  border-color: #fde047 !important;
 }
 
 body.dark-mode #previewNotinha .text-gray-500,
@@ -1310,18 +1656,13 @@ body.dark-mode #previewNotinha .text-gray-600 {
   color: #6b7280 !important;
 }
 
-body.dark-mode #previewNotinha .bg-green-100 {
-  background-color: #dcfce7 !important;
+body.dark-mode #previewNotinha .text-green-600,
+body.dark-mode #previewNotinha .status-pago-texto {
+  color: #16a34a !important;
 }
 
-body.dark-mode #previewNotinha .bg-yellow-100 {
-  background-color: #fef9c3 !important;
-}
-
-body.dark-mode .kitchen-receipt,
-body.dark-mode .kitchen-receipt * {
-  background-color: #ffffff !important;
-  color: #111827 !important;
+body.dark-mode #previewNotinha .valor-total-section {
+  border-top-color: #9ca3af !important;
 }
 
 /* ============================================
