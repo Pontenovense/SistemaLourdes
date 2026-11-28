@@ -618,7 +618,13 @@ document.getElementById('produtoPedido').addEventListener('change', function() {
         }
 
         document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(produto.preco);
+        const quantidadeInput = document.getElementById('quantidadePedido');
+        if (quantidadeInput.value === '0') {
+            quantidadeInput.value = '';
+        }
         calcularTotalItemPedido();
+        quantidadeInput.focus();
+        quantidadeInput.select();
     } else {
         descricaoBoloContainer.classList.add('hidden');
         diversosContainer.classList.add('hidden');
