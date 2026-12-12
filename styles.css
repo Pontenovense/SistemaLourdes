@@ -2569,9 +2569,11 @@ body.dark-mode #previewNotinha .valor-total-section {
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 12px !important;
+        padding: 10px 30px 10px 6px !important;
         font-family: 'Courier New', monospace !important;
-        border: 2px solid #000 !important;
+        border: none !important;
+        border-top: 2px solid #000 !important;
+        border-bottom: 2px solid #000 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         background: #ffffff !important;
@@ -2631,7 +2633,7 @@ body.dark-mode #previewNotinha .valor-total-section {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        gap: 10px;
+        gap: 8px;
         font-size: 17px !important;
         line-height: 1.45;
         margin-bottom: 2px;
