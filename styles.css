@@ -2569,38 +2569,46 @@ body.dark-mode #previewNotinha .valor-total-section {
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 20px !important;
+        padding: 12px !important;
         font-family: 'Courier New', monospace !important;
-        border: 2px solid #333 !important;
+        border: 2px solid #000 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         background: #ffffff !important;
         color: #000 !important;
-        font-size: 12px !important;
+        font-size: 17px !important;
         font-weight: bold !important;
         box-sizing: border-box !important;
     }
 
     body.printing-relatorio .relatorio-titulo {
         text-align: center;
-        font-size: 15px !important;
+        font-size: 21px !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.5px;
+        line-height: 1.25;
         padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 2px dashed #333;
+        margin-bottom: 10px;
+        border-bottom: 2px dashed #000;
         background: transparent !important;
     }
 
     body.printing-relatorio .relatorio-meta {
+        font-size: 16px !important;
         padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 1px dashed #333;
+        margin-bottom: 10px;
+        border-bottom: 1px dashed #000;
         background: transparent !important;
     }
 
+    body.printing-relatorio .relatorio-meta .relatorio-linha {
+        font-size: 16px !important;
+    }
+
     body.printing-relatorio .relatorio-secao {
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 1px dashed #333;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px dashed #000;
         background: transparent !important;
     }
 
@@ -2611,21 +2619,34 @@ body.dark-mode #previewNotinha .valor-total-section {
     }
 
     body.printing-relatorio .relatorio-secao-titulo {
-        margin-bottom: 4px;
-        padding: 2px 0;
-        border-bottom: 1px solid #333;
+        font-size: 18px !important;
+        font-weight: 900 !important;
+        margin-bottom: 6px;
+        padding: 4px 0;
+        border-bottom: 2px solid #000;
         background: transparent !important;
     }
 
     body.printing-relatorio .relatorio-linha {
         display: flex;
         justify-content: space-between;
-        gap: 8px;
-        line-height: 1.4;
+        align-items: baseline;
+        gap: 10px;
+        font-size: 17px !important;
+        line-height: 1.45;
+        margin-bottom: 2px;
         background: transparent !important;
     }
 
     body.printing-relatorio .relatorio-linha span:first-child {
+        flex: 1;
         word-break: break-word;
+    }
+
+    body.printing-relatorio .relatorio-linha span:last-child {
+        flex-shrink: 0;
+        white-space: nowrap;
+        text-align: right;
+        font-weight: 900 !important;
     }
 }
