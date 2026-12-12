@@ -4,660 +4,753 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema Confeitaria Lourdes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-<link rel="icon" href="assets/cake.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="assets/cake.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/cake.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
-<body class="bg-gray-50">
+<body>
     <script>if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');</script>
-    <!-- Toggle Dark Mode Button -->
-    <button id="toggleDarkMode" title="Alternar modo escuro">
-        <i class="fas fa-moon"></i>
-    </button>
-    <div class="container mx-auto p-4 max-w-6xl">
-        <header class="mb-6 sm:mb-8">
-            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-4 sm:space-y-0">
-                <div class="text-center sm:text-left flex-1">
-                    <h1 class="text-2xl sm:text-3xl font-bold text-pink-600">Lourdes</h1>
-                    <p class="text-sm sm:text-base text-gray-600">Sistema de gerenciamento de produtos e pedidos</p>
-                </div>
-                <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4">
-                    <div class="text-center sm:text-right">
-                        <p class="text-xs sm:text-sm text-gray-600">Bem-vindo(a),</p>
-                        <p id="nomeUsuario" class="font-semibold text-pink-600 text-sm sm:text-base">Usuário</p>
+
+    <!-- Backdrop mobile para drawer da sidebar -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-shell">
+        <!-- Barra superior Mobile (< 1024px) -->
+        <header class="mobile-topbar lg:hidden">
+            <div class="flex items-center gap-3">
+                <button type="button" id="btnAbrirMenu" class="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100" aria-label="Abrir menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="sidebar-brand-icon" style="width: 32px; height: 32px; font-size: 0.875rem;">
+                        <i class="fas fa-birthday-cake"></i>
                     </div>
-                    <button id="undoIndicator" onclick="executarUndo()" class="hidden inline-flex items-center px-3 py-2 bg-yellow-500 border border-transparent rounded-md font-medium text-white hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-400 text-sm" title="Desfazer última ação — CTRL+Z">
-                        <i class="fas fa-undo mr-2"></i><span>Desfazer</span>
-                    </button>
-                    <button id="btnLogout" class="inline-flex items-center px-3 py-2 bg-red-600 border border-transparent rounded-md font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 text-sm">
-                        <i class="fas fa-sign-out-alt mr-2"></i>Sair
-                    </button>
+                    <span class="font-brand text-lg font-bold tracking-tight">Confeitaria Lourdes</span>
                 </div>
             </div>
         </header>
 
-        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
-            <div class="flex border-b border-gray-200 overflow-x-auto">
-                <button id="tabProdutos" class="tab-btn px-3 sm:px-4 py-2 sm:py-3 font-medium text-pink-600 border-b-2 border-pink-600 bg-pink-50 whitespace-nowrap text-sm sm:text-base">Produtos</button>
-                <button id="tabKitsFestas" class="tab-btn px-3 sm:px-4 py-2 sm:py-3 font-medium text-gray-500 hover:text-pink-600 whitespace-nowrap text-sm sm:text-base">Kits Festas</button>
-                <button id="tabPedidos" class="tab-btn px-3 sm:px-4 py-2 sm:py-3 font-medium text-gray-500 hover:text-pink-600 whitespace-nowrap text-sm sm:text-base">Pedidos</button>
+        <!-- Sidebar Lateral -->
+        <aside id="appSidebar" class="app-sidebar" aria-label="Menu principal">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-birthday-cake"></i>
+                </div>
+                <div class="sidebar-brand-text min-w-0">
+                    <h1 class="font-brand text-[16px] font-bold leading-tight">Confeitaria Lourdes</h1>
+                </div>
+                <button type="button" id="btnRecolherSidebar" class="sidebar-collapse-btn hidden lg:inline-flex" title="Recolher menu" aria-label="Recolher menu" aria-expanded="true">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
             </div>
 
-            <!-- Seção Produtos -->
-            <div id="contentProdutos" class="tab-content active p-3 sm:p-6">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <!-- Formulário de Produto -->
-                    <div class="bg-gray-50 p-4 sm:p-6 rounded-lg">
-                        <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-pink-700">Cadastrar Novo Produto</h2>
-                        <form id="formProduto" class="space-y-3 sm:space-y-4">
-                            <div>
-                                <label for="nomeProduto" class="block text-sm font-medium text-gray-700 mb-1">Nome do Produto</label>
-                                <input type="text" id="nomeProduto" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" required>
-                            </div>
-                            <div>
-                                <label for="precoProduto" class="block text-sm font-medium text-gray-700 mb-1">Preço (R$)</label>
-                                <input type="number" id="precoProduto" step="0.01" min="0" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" required>
-                            </div>
-                            <div>
-                                <label for="descricaoProduto" class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
-                                <textarea id="descricaoProduto" rows="3" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500"></textarea>
-                            </div>
-                            <button type="submit" class="inline-flex items-center px-4 py-2 bg-pink-600 border border-transparent rounded-md font-semibold text-white hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500">
-                                <i class="fas fa-plus mr-2"></i> Adicionar Produto
-                            </button>
-                        </form>
+            <nav class="sidebar-nav">
+                <button id="tabProdutos" class="tab-btn text-pink-600 border-pink-600 bg-pink-50" title="Produtos">
+                    <i class="fas fa-box-open"></i>
+                    <span>Produtos</span>
+                </button>
+                <button id="tabKitsFestas" class="tab-btn text-gray-500" title="Kits Festas">
+                    <i class="fas fa-gift"></i>
+                    <span>Kits Festas</span>
+                </button>
+                <button id="tabPedidos" class="tab-btn text-gray-500" title="Pedidos">
+                    <i class="fas fa-receipt"></i>
+                    <span>Pedidos</span>
+                </button>
+                <button id="tabProducao" class="tab-btn text-gray-500" title="Produção do Dia">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Produção do Dia</span>
+                </button>
+
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section-label">Em breve</div>
+
+                <button type="button" disabled aria-disabled="true" class="sidebar-nav-disabled" title="Clientes (Em desenvolvimento)">
+                    <i class="fas fa-users"></i>
+                    <span>Clientes</span>
+                    <span class="badge-dev">Em desenvolvimento</span>
+                </button>
+                <button type="button" disabled aria-disabled="true" class="sidebar-nav-disabled" title="Relatórios (Em desenvolvimento)">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Relatórios</span>
+                    <span class="badge-dev">Em desenvolvimento</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="undoIndicator" onclick="executarUndo()" class="hidden w-full inline-flex items-center justify-center px-3 py-2 bg-amber-500 rounded-lg font-medium text-white hover:bg-amber-600 focus:outline-none text-sm" title="Desfazer última ação — CTRL+Z">
+                    <i class="fas fa-undo mr-2"></i><span>Desfazer</span>
+                </button>
+
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-info flex items-center gap-2.5 min-w-0">
+                        <div class="sidebar-user-avatar">
+                            <i class="fas fa-user text-xs"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] text-gray-500 leading-none mb-0.5">Bem-vindo(a)</p>
+                            <p id="nomeUsuario" class="font-semibold text-sm truncate">Usuário</p>
+                        </div>
+                    </div>
+                    <button id="toggleDarkMode" type="button" class="sidebar-theme-btn" title="Alternar modo escuro">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+
+                <button id="btnLogout" type="button" class="sidebar-logout-btn" title="Sair">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Área Principal -->
+        <main class="app-main">
+            <div class="max-w-7xl mx-auto">
+                <!-- Seção Produtos -->
+                <div id="contentProdutos" class="tab-content active">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold tracking-tight">Produtos</h2>
+                        <p class="text-sm text-gray-500 mt-0.5">Consulte o catálogo de itens e faça cálculos rápidos de orçamento.</p>
                     </div>
 
                     <!-- Calculadora -->
-                    <div class="bg-pink-50 p-4 sm:p-6 rounded-lg">
-                        <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-pink-700">Calculadora</h2>
-                        <div class="space-y-3 sm:space-y-4">
-                            <div>
-                                <label for="produtoSelecionado" class="block text-sm font-medium text-gray-700 mb-1">Produto</label>
-                                <select id="produtoSelecionado" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
-                                    <option value="">Selecione um produto</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="quantidadeCalculo" class="block text-sm font-medium text-gray-700 mb-1">Quantidade (kg, unidades, etc.)</label>
-                                <input type="number" id="quantidadeCalculo" step="0.1" min="0" value="0" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
-                            </div>
-                            <div class="bg-white p-3 sm:p-4 rounded-md">
-                                <p class="text-xs sm:text-sm text-gray-500">Preço unitário:</p>
-                                <p id="precoUnitario" class="text-base sm:text-lg font-semibold text-pink-600">R$ 0,00</p>
-                                <p class="text-xs sm:text-sm text-gray-500">Total item:</p>
-                                <p id="totalCalculo" class="text-base sm:text-lg font-bold text-pink-700">R$ 0,00</p>
-                            </div>
-                            <button id="adicionarProdutoCalculadora" class="inline-flex items-center justify-center px-4 py-2.5 bg-pink-600 border border-transparent rounded-md font-semibold text-white hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 w-full text-sm sm:text-base">
-                                <i class="fas fa-plus mr-2"></i> Adicionar Produto
-                            </button>
-                            
-                            <!-- Lista de produtos adicionados -->
-                            <div id="produtosCalculadora" class="bg-white p-3 sm:p-4 rounded-md mt-3 sm:mt-4">
-                                <h3 class="text-sm font-medium text-gray-700 mb-2">Produtos Adicionados:</h3>
-                                <div id="listaProdutosCalculadora" class="space-y-2 mb-3">
-                                    <p class="text-sm text-gray-500 italic">Nenhum produto adicionado</p>
+                    <div class="lourdes-card p-5 sm:p-6 mb-6">
+                        <h3 class="text-lg font-semibold mb-4 text-pink-700">Calculadora de Orçamento</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="produtoSelecionado" class="block text-sm font-medium text-gray-700 mb-1">Produto</label>
+                                    <select id="produtoSelecionado" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm">
+                                        <option value="">Selecione um produto</option>
+                                    </select>
                                 </div>
-                                <div class="border-t pt-2">
-                                    <div class="flex justify-between items-center">
-                                        <span class="font-bold text-base sm:text-lg">TOTAL GERAL:</span>
-                                        <span id="totalGeralCalculadora" class="font-bold text-lg sm:text-xl text-pink-700">R$ 0,00</span>
+                                <div>
+                                    <label for="quantidadeCalculo" class="block text-sm font-medium text-gray-700 mb-1">Quantidade (kg, unidades, etc.)</label>
+                                    <input type="number" id="quantidadeCalculo" step="0.1" min="0" value="0" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm">
+                                </div>
+                                <div class="lourdes-subcard p-3 sm:p-4 grid grid-cols-2 gap-3">
+                                    <div>
+                                        <p class="text-xs text-gray-500">Preço unitário:</p>
+                                        <p id="precoUnitario" class="text-base sm:text-lg font-semibold text-pink-600 tabular-nums">R$ 0,00</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500">Total item:</p>
+                                        <p id="totalCalculo" class="text-base sm:text-lg font-bold text-pink-700 tabular-nums">R$ 0,00</p>
                                     </div>
                                 </div>
-                                <button id="limparCalculadora" class="mt-2 inline-flex items-center justify-center px-3 py-2 bg-gray-500 border border-transparent rounded-md font-medium text-white hover:bg-gray-600 text-sm w-full">
-                                    <i class="fas fa-trash mr-2"></i> Limpar Lista
+                                <button id="adicionarProdutoCalculadora" class="btn-brand inline-flex items-center justify-center px-4 py-2.5 w-full text-sm sm:text-base">
+                                    <i class="fas fa-plus mr-2"></i> Adicionar Produto
                                 </button>
                             </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Lista de Produtos -->
-                <div class="mt-6 sm:mt-8">
-                    <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-pink-700">Produtos Cadastrados</h2>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preço</th>
-                                    <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-                                </tr>
-                            </thead>
-                            <tbody id="listaProdutos" class="bg-white divide-y divide-gray-200">
-                                <!-- Produtos serão adicionados aqui via JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Seção Kits Festas -->
-            <div id="contentKitsFestas" class="tab-content p-3 sm:p-6">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <!-- Seleção de Kit -->
-                    <div class="bg-gradient-to-br from-pink-50 to-purple-50 p-4 sm:p-6 rounded-lg border border-pink-200">
-                        <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-pink-700 flex items-center">
-                            <i class="fas fa-birthday-cake mr-2"></i>Kits Festas
-                        </h2>
-                        
-                        <!-- Seleção do Kit -->
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Escolha o Kit:</label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div class="kit-option" data-kit="10">
-                                    <input type="radio" id="kit10" name="kitSelecionado" value="10" class="sr-only">
-                                    <label for="kit10" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 10 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 300,00</div>
-                                        <div class="text-xs text-gray-600">1,5kg bolo + 100 salgados + 42 doces</div>
-                                    </label>
-                                </div>
-                                <div class="kit-option" data-kit="15">
-                                    <input type="radio" id="kit15" name="kitSelecionado" value="15" class="sr-only">
-                                    <label for="kit15" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 15 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 460,00</div>
-                                        <div class="text-xs text-gray-600">2kg bolo + 150 salgados + 84 doces</div>
-                                    </label>
-                                </div>
-                                <div class="kit-option" data-kit="20">
-                                    <input type="radio" id="kit20" name="kitSelecionado" value="20" class="sr-only">
-                                    <label for="kit20" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 20 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 620,00</div>
-                                        <div class="text-xs text-gray-600">2,5kg bolo + 200 salgados + 126 doces</div>
-                                    </label>
-                                </div>
-                                <div class="kit-option" data-kit="30">
-                                    <input type="radio" id="kit30" name="kitSelecionado" value="30" class="sr-only">
-                                    <label for="kit30" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 30 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 830,00</div>
-                                        <div class="text-xs text-gray-600">3kg bolo + 300 salgados + 168 doces</div>
-                                    </label>
-                                </div>
-                                <div class="kit-option" data-kit="40">
-                                    <input type="radio" id="kit40" name="kitSelecionado" value="40" class="sr-only">
-                                    <label for="kit40" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 40 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 1.090,00</div>
-                                        <div class="text-xs text-gray-600">4kg bolo + 400 salgados + 210 doces</div>
-                                    </label>
-                                </div>
-                                <div class="kit-option" data-kit="50">
-                                    <input type="radio" id="kit50" name="kitSelecionado" value="50" class="sr-only">
-                                    <label for="kit50" class="kit-card cursor-pointer block p-3 border-2 border-gray-200 rounded-lg hover:border-pink-300 transition-colors">
-                                        <div class="font-semibold text-pink-700">KIT 50 PESSOAS</div>
-                                        <div class="text-lg font-bold text-pink-600">R$ 1.340,00</div>
-                                        <div class="text-xs text-gray-600">5kg bolo + 500 salgados + 252 doces</div>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Personalização do Kit -->
-                        <div id="kitPersonalizacao" class="space-y-4" style="display: none;">
-                            <!-- Sabor do Bolo -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                    <i class="fas fa-birthday-cake mr-1 text-pink-500"></i>Sabor do Bolo:
-                                </label>
-                                <div class="space-y-2">
-                                    <select id="saborBolo" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
-                                        <option value="">Selecione o sabor</option>
-                                        <option value="Dois amores">Dois amores</option>
-                                        <option value="Dois amores c/morango">Dois amores c/morango</option>
-                                        <option value="Brigadeiro">Brigadeiro</option>
-                                        <option value="Brigadeiro c/ morango">Brigadeiro c/ morango</option>
-                                        <option value="Morango c/ nata e suspiro">Morango c/ nata e suspiro</option>
-                                        <option value="Morango c/ cocada">Morango c/ cocada</option>
-                                        <option value="Morango c/ 4 leites">Morango c/ 4 leites</option>
-                                        <option value="Abacaxi c/ coco">Abacaxi c/ coco</option>
-                                        <option value="Abacaxi c/ 4 Leites">Abacaxi c/ 4 Leites</option>
-                                        <option value="Abacaxi c/ leite ninho">Abacaxi c/ leite ninho</option>
-                                        <option value="Salada de frutas com nata">Salada de frutas com nata</option>
-                                        <option value="Prestígio">Prestígio</option>
-                                        <option value="personalizado">Outro sabor</option>
-                                    </select>
-                                    <div id="saborPersonalizadoContainer" class="hidden">
-                                        <input type="text" id="saborBoloPersonalizado" placeholder="Digite o sabor personalizado do bolo" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
+                            <!-- Lista de produtos adicionados -->
+                            <div id="produtosCalculadora" class="lourdes-subcard p-4 sm:p-5 h-full flex flex-col justify-between">
+                                <div>
+                                    <h4 class="text-sm font-semibold text-gray-700 mb-3">Produtos Adicionados:</h4>
+                                    <div id="listaProdutosCalculadora" class="space-y-2 mb-4">
+                                        <p class="text-sm text-gray-500 italic">Nenhum produto adicionado</p>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- Tipo de Salgados -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                    <i class="fas fa-utensils mr-1 text-pink-500"></i>Salgados:
-                                </label>
-                                <div class="space-y-2">
-                                    <label class="flex items-center">
-                                        <input type="radio" name="tipoSalgados" value="sortidos" class="text-pink-600 focus:ring-pink-500">
-                                        <span class="ml-2 text-sm">Sortidos (escolha da casa)</span>
-                                    </label>
-                                    <label class="flex items-center">
-                                        <input type="radio" name="tipoSalgados" value="escolha" class="text-pink-600 focus:ring-pink-500">
-                                        <span class="ml-2 text-sm">Escolha do cliente</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Seleção de Salgados Específicos -->
-                            <div id="selecaoSalgados" class="hidden">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">
-                                    Escolha até 7 tipos de salgados e suas quantidades:
-                                </label>
-                                <div class="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded p-2">
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Coxinha" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Coxinha</span>
-                                        </div>
-                                        <input type="number" name="quantidadeCoxinha" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Risoles de carne" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Risoles de carne</span>
-                                        </div>
-                                        <input type="number" name="quantidadeRisolesCarne" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Kibe" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Kibe</span>
-                                        </div>
-                                        <input type="number" name="quantidadeKibe" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Bolinha de queijo" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Bolinha de queijo</span>
-                                        </div>
-                                        <input type="number" name="quantidadeBolinhoQueijo" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Croquete de presunto e queijo" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Croquete de presunto e queijo</span>
-                                        </div>
-                                        <input type="number" name="quantidadeCroquete" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Croquete de cheddar e bacon" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Croquete de cheddar e bacon</span>
-                                        </div>
-                                        <input type="number" name="quantidadeCroqueteCheddarBacon" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                    <label class="flex items-center justify-between">
-                                        <div class="flex items-center">
-                                            <input type="checkbox" name="salgadosEscolhidos" value="Enroladinho de Vina" class="text-pink-600 focus:ring-pink-500">
-                                            <span class="ml-2 text-sm">Enroladinho de Vina</span>
-                                        </div>
-                                        <input type="number" name="quantidadeEnroladinhoVina" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
-                                    </label>
-                                </div>
-                                <div id="contadorSalgados" class="text-xs text-gray-500 mt-1">0/7 salgados selecionados</div>
-                                <div id="totalSalgadosCustom" class="text-xs text-gray-500 mt-1">Total: 0 / 100 unidades</div>
-                            </div>
-
-                            <!-- Botão Adicionar Kit -->
-                            <button id="adicionarKit" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 text-white py-3 px-4 rounded-lg hover:from-pink-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-pink-500 font-semibold text-sm transition-all duration-200 transform hover:scale-105">
-                                <i class="fas fa-plus mr-2"></i>Adicionar Kit ao Pedido
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Preview do Kit -->
-                    <div class="bg-white p-4 sm:p-6 rounded-lg border border-gray-200">
-                        <h3 class="text-lg font-semibold mb-4 text-pink-700 flex items-center">
-                            <i class="fas fa-eye mr-2"></i>Preview do Kit
-                        </h3>
-                        
-                        <div id="kitPreview" class="text-center text-gray-500 italic py-8">
-                            Selecione um kit para ver os detalhes
-                        </div>
-
-                        <div id="kitDetalhes" class="hidden space-y-4">
-                            <div class="bg-pink-50 p-4 rounded-lg">
-                                <h4 id="kitTitulo" class="font-bold text-lg text-pink-700 mb-2"></h4>
-                                <div id="kitPreco" class="text-2xl font-bold text-pink-600 mb-3"></div>
-                                
-                                <div class="space-y-2 text-sm">
-                                    <div class="flex justify-between">
-                                        <span class="font-medium">Bolo:</span>
-                                        <span id="kitBolo"></span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="font-medium">Sabor:</span>
-                                        <span id="kitSabor" class="text-pink-600">-</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="font-medium">Salgados:</span>
-                                        <span id="kitSalgados"></span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="font-medium">Tipo:</span>
-                                        <span id="kitTipoSalgados" class="text-pink-600">-</span>
-                                    </div>
-                                    <div id="kitSalgadosEscolhidos" class="hidden">
-                                        <span class="font-medium">Salgados escolhidos:</span>
-                                        <div id="listaSalgadosEscolhidos" class="text-xs text-gray-600 mt-1"></div>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="font-medium">Doces:</span>
-                                        <span id="kitDoces"></span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Composição dos Doces -->
-                            <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
-                                <h5 class="font-medium text-yellow-800 mb-2">
-                                    <i class="fas fa-candy-cane mr-1"></i>Composição dos Doces (por caixa):
-                                </h5>
-                                <div class="text-xs text-yellow-700 space-y-1">
-                                    <div>• 7 brigadeiros</div>
-                                    <div>• 7 beijinhos</div>
-                                    <div>• 7 surpresa de uva</div>
-                                    <div>• 7 dois amores</div>
-                                    <div>• 7 amendoim</div>
-                                    <div>• 7 leite ninho com nutella</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Seção Pedidos -->
-            <div id="contentPedidos" class="tab-content p-3 sm:p-6">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
-                    <!-- Formulário de Pedido -->
-                    <div class="bg-gray-50 p-4 sm:p-6 rounded-lg">
-                        <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-pink-700">Novo Pedido</h2>
-                        <form id="formPedido" class="space-y-3 sm:space-y-4">
-                            <div>
-                                <label for="clientePedido" class="block text-sm font-medium text-gray-700 mb-1">Nome do Cliente</label>
-                                <input type="text" id="clientePedido" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500 uppercase-input" required>
-                            </div>
-                            <div>
-                                <label for="horarioPedido" class="block text-sm font-medium text-gray-700 mb-1">Horário</label>
-                                <input type="datetime-local" id="horarioPedido" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" required>
-                            </div>
-                            <div>
-                                <label for="valorPedido" class="block text-sm font-medium text-gray-700 mb-1">Valor Total (R$)</label>
-                                <input type="number" id="valorPedido" step="0.01" min="0" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" placeholder="Calculado automaticamente">
-                            </div>
-                            <div>
-                                <label for="depositoPedido" class="block text-sm font-medium text-gray-700 mb-1">Valor já pago (depósito) (R$)</label>
-                                <input type="number" id="depositoPedido" step="0.01" min="0" class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" value="0">
-                            </div>
-                            <div class="flex items-center bg-green-50 p-3 rounded-lg border border-green-200">
-                                <input type="checkbox" id="pedidoPago" class="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded">
-                                <label for="pedidoPago" class="ml-3 block text-sm font-medium text-green-800">
-                                    <i class="fas fa-check-circle mr-1"></i>Pedido Totalmente Pago
-                                </label>
-                            </div>
-
-                            <!-- Seção Adicionar Produto -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-3">ADICIONAR PRODUTO</label>
-                                <div class="bg-white p-4 rounded-lg border border-gray-200 space-y-3">
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label for="produtoPedido" class="block text-xs font-medium text-gray-600 mb-1">Produto</label>
-                                            <select id="produtoPedido" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
-                                                <option value="">Selecione um produto</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="quantidadePedido" id="labelQuantidadePedido" class="block text-xs font-medium text-gray-600 mb-1">Quantidade</label>
-                                            <input type="number" id="quantidadePedido" step="0.1" min="0" value="0" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500">
-                                        </div>
-                            <div id="descricaoBoloContainer" class="hidden">
-                                <label for="descricaoBolo" class="block text-xs font-medium text-gray-600 mb-1">Descrição do Bolo (sabor)</label>
-                                <input type="text" id="descricaoBolo" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500 uppercase-input" placeholder="Ex: Chocolate, Baunilha, Morango...">
-                            </div>
-                            <div id="diversosContainer" class="hidden">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label for="nomeDiversos" class="block text-xs font-medium text-gray-600 mb-1">Nome do Produto</label>
-                                        <input type="text" id="nomeDiversos" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500 uppercase-input" placeholder="Ex: Torta de limão, Pudim...">
-                                    </div>
-                                    <div>
-                                        <label for="precoDiversos" class="block text-xs font-medium text-gray-600 mb-1">Preço (R$)</label>
-                                        <input type="number" id="precoDiversos" step="0.01" min="0" class="block w-full px-3 py-2 text-sm rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500" placeholder="0,00">
-                                    </div>
-                                </div>
-                            </div>
-                                    </div>
-                                    <div class="flex justify-between items-center bg-gray-50 p-2 rounded">
-                                        <div>
-                                            <span class="text-xs text-gray-600">Preço unitário: </span>
-                                            <span id="precoUnitarioPedido" class="font-semibold text-pink-600">R$ 0,00</span>
-                                        </div>
-                                        <div>
-                                            <span class="text-xs text-gray-600">Total: </span>
-                                            <span id="totalItemPedido" class="font-bold text-pink-700">R$ 0,00</span>
+                                <div>
+                                    <div class="border-t pt-3">
+                                        <div class="flex justify-between items-center">
+                                            <span class="font-bold text-base">TOTAL GERAL:</span>
+                                            <span id="totalGeralCalculadora" class="font-bold text-lg text-pink-700 tabular-nums">R$ 0,00</span>
                                         </div>
                                     </div>
-                                    <button type="button" id="adicionarProdutoPedido" class="w-full bg-pink-600 text-white py-2 px-4 rounded-md hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-500 text-sm font-medium">
-                                        <i class="fas fa-plus mr-2"></i>Adicionar ao Pedido
+                                    <button id="limparCalculadora" class="btn-outline-warm mt-3 inline-flex items-center justify-center px-3 py-2 text-sm w-full">
+                                        <i class="fas fa-trash mr-2"></i> Limpar Lista
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <!-- Lista de Produtos do Pedido -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-2">Produtos do Pedido</label>
-                                <div id="produtosPedidoLista" class="bg-white border border-gray-200 rounded-lg p-3 min-h-[120px]">
-                                    <p class="text-sm text-gray-500 italic text-center py-4">Nenhum produto adicionado ao pedido</p>
-                                </div>
-                                <div class="bg-pink-50 p-3 rounded-lg mt-2">
-                                    <div class="flex justify-between items-center">
-                                        <span class="font-bold text-lg">TOTAL DO PEDIDO:</span>
-                                        <span id="totalPedidoCalculado" class="font-bold text-xl text-pink-700">R$ 0,00</span>
+                    <!-- Lista de Produtos -->
+                    <div class="lourdes-card p-5 sm:p-6">
+                        <h3 class="text-lg font-semibold mb-4 text-pink-700">Produtos Cadastrados</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+                                        <th class="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preço</th>
+                                        <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaProdutos" class="bg-white divide-y divide-gray-200">
+                                    <!-- Produtos serão adicionados aqui via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção Kits Festas -->
+                <div id="contentKitsFestas" class="tab-content">
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold tracking-tight">Kits Festas</h2>
+                        <p class="text-sm text-gray-500 mt-0.5">Monte kits personalizados com sabor do bolo e combinação de salgados.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Seleção de Kit -->
+                        <div class="lourdes-card p-5 sm:p-6">
+                            <h3 class="text-lg font-semibold mb-4 text-pink-700 flex items-center">
+                                <i class="fas fa-birthday-cake mr-2"></i>Escolha e Personalização
+                            </h3>
+
+                            <!-- Seleção do Kit -->
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Escolha o Kit:</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    <div class="kit-option" data-kit="10">
+                                        <input type="radio" id="kit10" name="kitSelecionado" value="10" class="sr-only">
+                                        <label for="kit10" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 10 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 300,00</div>
+                                            <div class="text-xs text-gray-600">1,5kg bolo + 100 salgados + 42 doces</div>
+                                        </label>
+                                    </div>
+                                    <div class="kit-option" data-kit="15">
+                                        <input type="radio" id="kit15" name="kitSelecionado" value="15" class="sr-only">
+                                        <label for="kit15" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 15 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 460,00</div>
+                                            <div class="text-xs text-gray-600">2kg bolo + 150 salgados + 84 doces</div>
+                                        </label>
+                                    </div>
+                                    <div class="kit-option" data-kit="20">
+                                        <input type="radio" id="kit20" name="kitSelecionado" value="20" class="sr-only">
+                                        <label for="kit20" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 20 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 620,00</div>
+                                            <div class="text-xs text-gray-600">2,5kg bolo + 200 salgados + 126 doces</div>
+                                        </label>
+                                    </div>
+                                    <div class="kit-option" data-kit="30">
+                                        <input type="radio" id="kit30" name="kitSelecionado" value="30" class="sr-only">
+                                        <label for="kit30" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 30 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 830,00</div>
+                                            <div class="text-xs text-gray-600">3kg bolo + 300 salgados + 168 doces</div>
+                                        </label>
+                                    </div>
+                                    <div class="kit-option" data-kit="40">
+                                        <input type="radio" id="kit40" name="kitSelecionado" value="40" class="sr-only">
+                                        <label for="kit40" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 40 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 1.090,00</div>
+                                            <div class="text-xs text-gray-600">4kg bolo + 400 salgados + 210 doces</div>
+                                        </label>
+                                    </div>
+                                    <div class="kit-option" data-kit="50">
+                                        <input type="radio" id="kit50" name="kitSelecionado" value="50" class="sr-only">
+                                        <label for="kit50" class="kit-card cursor-pointer block p-3.5 border-2 border-gray-200 rounded-xl hover:border-pink-300 transition-colors">
+                                            <div class="font-semibold text-pink-700">KIT 50 PESSOAS</div>
+                                            <div class="text-lg font-bold text-pink-600 tabular-nums">R$ 1.340,00</div>
+                                            <div class="text-xs text-gray-600">5kg bolo + 500 salgados + 252 doces</div>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Personalização do Kit -->
+                            <div id="kitPersonalizacao" class="space-y-4 pt-2 border-t" style="display: none;">
+                                <!-- Sabor do Bolo -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-birthday-cake mr-1 text-pink-500"></i>Sabor do Bolo:
+                                    </label>
+                                    <div class="space-y-2">
+                                        <select id="saborBolo" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm">
+                                            <option value="">Selecione o sabor</option>
+                                            <option value="Dois amores">Dois amores</option>
+                                            <option value="Dois amores c/morango">Dois amores c/morango</option>
+                                            <option value="Brigadeiro">Brigadeiro</option>
+                                            <option value="Brigadeiro c/ morango">Brigadeiro c/ morango</option>
+                                            <option value="Morango c/ nata e suspiro">Morango c/ nata e suspiro</option>
+                                            <option value="Morango c/ cocada">Morango c/ cocada</option>
+                                            <option value="Morango c/ 4 leites">Morango c/ 4 leites</option>
+                                            <option value="Abacaxi c/ coco">Abacaxi c/ coco</option>
+                                            <option value="Abacaxi c/ 4 Leites">Abacaxi c/ 4 Leites</option>
+                                            <option value="Abacaxi c/ leite ninho">Abacaxi c/ leite ninho</option>
+                                            <option value="Salada de frutas com nata">Salada de frutas com nata</option>
+                                            <option value="Prestígio">Prestígio</option>
+                                            <option value="personalizado">Outro sabor</option>
+                                        </select>
+                                        <div id="saborPersonalizadoContainer" class="hidden">
+                                            <input type="text" id="saborBoloPersonalizado" placeholder="Digite o sabor personalizado do bolo" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tipo de Salgados -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-utensils mr-1 text-pink-500"></i>Salgados:
+                                    </label>
+                                    <div class="space-y-2">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="tipoSalgados" value="sortidos" class="text-pink-600 focus:ring-pink-500">
+                                            <span class="ml-2 text-sm">Sortidos (escolha da casa)</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="tipoSalgados" value="escolha" class="text-pink-600 focus:ring-pink-500">
+                                            <span class="ml-2 text-sm">Escolha do cliente</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Seleção de Salgados Específicos -->
+                                <div id="selecaoSalgados" class="hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Escolha até 7 tipos de salgados e suas quantidades:
+                                    </label>
+                                    <div class="grid grid-cols-1 gap-2 max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-2.5">
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Coxinha" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Coxinha</span>
+                                            </div>
+                                            <input type="number" name="quantidadeCoxinha" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Risoles de carne" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Risoles de carne</span>
+                                            </div>
+                                            <input type="number" name="quantidadeRisolesCarne" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Kibe" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Kibe</span>
+                                            </div>
+                                            <input type="number" name="quantidadeKibe" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Bolinha de queijo" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Bolinha de queijo</span>
+                                            </div>
+                                            <input type="number" name="quantidadeBolinhoQueijo" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Croquete de presunto e queijo" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Croquete de presunto e queijo</span>
+                                            </div>
+                                            <input type="number" name="quantidadeCroquete" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Croquete de cheddar e bacon" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Croquete de cheddar e bacon</span>
+                                            </div>
+                                            <input type="number" name="quantidadeCroqueteCheddarBacon" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                        <label class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <input type="checkbox" name="salgadosEscolhidos" value="Enroladinho de Vina" class="text-pink-600 focus:ring-pink-500">
+                                                <span class="ml-2 text-sm">Enroladinho de Vina</span>
+                                            </div>
+                                            <input type="number" name="quantidadeEnroladinhoVina" min="0" value="0" class="w-16 px-2 py-1 text-sm border border-gray-300 rounded disabled:bg-gray-100" disabled>
+                                        </label>
+                                    </div>
+                                    <div id="contadorSalgados" class="text-xs text-gray-500 mt-1">0/7 salgados selecionados</div>
+                                    <div id="totalSalgadosCustom" class="text-xs text-gray-500 mt-1">Total: 0 / 100 unidades</div>
+                                </div>
+
+                                <!-- Botão Adicionar Kit -->
+                                <button id="adicionarKit" class="btn-brand w-full py-3 px-4 text-sm">
+                                    <i class="fas fa-plus mr-2"></i>Adicionar Kit ao Pedido
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview do Kit -->
+                        <div class="lourdes-card p-5 sm:p-6">
+                            <h3 class="text-lg font-semibold mb-4 text-pink-700 flex items-center">
+                                <i class="fas fa-eye mr-2"></i>Preview do Kit
+                            </h3>
+
+                            <div id="kitPreview" class="text-center text-gray-500 italic py-10">
+                                Selecione um kit para ver os detalhes
+                            </div>
+
+                            <div id="kitDetalhes" class="hidden space-y-4">
+                                <div class="bg-pink-50 p-4 rounded-xl">
+                                    <h4 id="kitTitulo" class="font-bold text-lg text-pink-700 mb-1"></h4>
+                                    <div id="kitPreco" class="text-2xl font-bold text-pink-600 mb-3 tabular-nums"></div>
+
+                                    <div class="space-y-2 text-sm">
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Bolo:</span>
+                                            <span id="kitBolo"></span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Sabor:</span>
+                                            <span id="kitSabor" class="text-pink-600">-</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Salgados:</span>
+                                            <span id="kitSalgados"></span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Tipo:</span>
+                                            <span id="kitTipoSalgados" class="text-pink-600">-</span>
+                                        </div>
+                                        <div id="kitSalgadosEscolhidos" class="hidden">
+                                            <span class="font-medium">Salgados escolhidos:</span>
+                                            <div id="listaSalgadosEscolhidos" class="text-xs text-gray-600 mt-1"></div>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="font-medium">Doces:</span>
+                                            <span id="kitDoces"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Composição dos Doces -->
+                                <div class="bg-yellow-50 p-3.5 rounded-xl border border-yellow-200">
+                                    <h5 class="font-medium text-yellow-800 mb-2">
+                                        <i class="fas fa-candy-cane mr-1"></i>Composição dos Doces (por caixa):
+                                    </h5>
+                                    <div class="text-xs text-yellow-700 space-y-1">
+                                        <div>• 7 brigadeiros</div>
+                                        <div>• 7 beijinhos</div>
+                                        <div>• 7 surpresa de uva</div>
+                                        <div>• 7 dois amores</div>
+                                        <div>• 7 amendoim</div>
+                                        <div>• 7 leite ninho com nutella</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção Pedidos -->
+                <div id="contentPedidos" class="tab-content">
+                    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_395px] gap-6 items-start">
+                        <!-- Coluna Principal (Esquerda): Novo Pedido + Pedidos Realizados -->
+                        <div class="space-y-6 min-w-0">
+                            <!-- Formulário de Pedido -->
+                            <div class="lourdes-card p-5 sm:p-6">
+                                <div class="mb-4">
+                                    <h2 class="text-xl font-bold tracking-tight">Novo Pedido</h2>
+                                    <p class="text-sm text-gray-500">Crie um novo pedido no sistema e acompanhe a comanda ao lado.</p>
+                                </div>
+
+                                <form id="formPedido" class="space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="clientePedido" class="block text-sm font-medium text-gray-700 mb-1">Nome do Cliente</label>
+                                            <input type="text" id="clientePedido" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm uppercase-input" required>
+                                        </div>
+                                        <div>
+                                            <label for="horarioPedido" class="block text-sm font-medium text-gray-700 mb-1">Horário</label>
+                                            <input type="datetime-local" id="horarioPedido" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="valorPedido" class="block text-sm font-medium text-gray-700 mb-1">Valor Total (R$)</label>
+                                            <input type="number" id="valorPedido" step="0.01" min="0" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm" placeholder="Calculado automaticamente">
+                                        </div>
+                                        <div>
+                                            <label for="depositoPedido" class="block text-sm font-medium text-gray-700 mb-1">Valor já pago (depósito) (R$)</label>
+                                            <input type="number" id="depositoPedido" step="0.01" min="0" class="lourdes-input block w-full px-3 py-2 text-base shadow-sm" value="0">
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center bg-green-50 p-3 rounded-xl border border-green-200">
+                                        <input type="checkbox" id="pedidoPago" class="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                                        <label for="pedidoPago" class="ml-3 block text-sm font-medium text-green-800 cursor-pointer">
+                                            <i class="fas fa-check-circle mr-1"></i>Pedido Totalmente Pago
+                                        </label>
+                                    </div>
+
+                                    <!-- Seção Adicionar Produto -->
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">Adicionar Produto</label>
+                                        <div class="lourdes-subcard p-4 space-y-3">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div>
+                                                    <label for="produtoPedido" class="block text-xs font-medium text-gray-600 mb-1">Produto</label>
+                                                    <select id="produtoPedido" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm">
+                                                        <option value="">Selecione um produto</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="quantidadePedido" id="labelQuantidadePedido" class="block text-xs font-medium text-gray-600 mb-1">Quantidade</label>
+                                                    <input type="number" id="quantidadePedido" step="0.1" min="0" value="0" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm">
+                                                </div>
+                                                <div id="descricaoBoloContainer" class="hidden sm:col-span-2">
+                                                    <label for="descricaoBolo" class="block text-xs font-medium text-gray-600 mb-1">Descrição do Bolo (sabor)</label>
+                                                    <input type="text" id="descricaoBolo" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm uppercase-input" placeholder="Ex: Chocolate, Baunilha, Morango...">
+                                                </div>
+                                                <div id="diversosContainer" class="hidden sm:col-span-2">
+                                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        <div>
+                                                            <label for="nomeDiversos" class="block text-xs font-medium text-gray-600 mb-1">Nome do Produto</label>
+                                                            <input type="text" id="nomeDiversos" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm uppercase-input" placeholder="Ex: Torta de limão, Pudim...">
+                                                        </div>
+                                                        <div>
+                                                            <label for="precoDiversos" class="block text-xs font-medium text-gray-600 mb-1">Preço (R$)</label>
+                                                            <input type="number" id="precoDiversos" step="0.01" min="0" class="lourdes-input block w-full px-3 py-2 text-sm shadow-sm" placeholder="0,00">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="flex justify-between items-center bg-white px-3 py-2 rounded-lg border border-gray-200">
+                                                <div>
+                                                    <span class="text-xs text-gray-600">Preço unitário: </span>
+                                                    <span id="precoUnitarioPedido" class="font-semibold text-pink-600 tabular-nums">R$ 0,00</span>
+                                                </div>
+                                                <div>
+                                                    <span class="text-xs text-gray-600">Total: </span>
+                                                    <span id="totalItemPedido" class="font-bold text-pink-700 tabular-nums">R$ 0,00</span>
+                                                </div>
+                                            </div>
+                                            <button type="button" id="adicionarProdutoPedido" class="btn-outline-warm w-full py-2 px-4 text-sm">
+                                                <i class="fas fa-plus mr-2"></i>Adicionar ao Pedido
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lista de Produtos do Pedido -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-2">Produtos do Pedido</label>
+                                        <div id="produtosPedidoLista" class="bg-white border border-gray-200 rounded-xl p-3 min-h-[110px]">
+                                            <p class="text-sm text-gray-500 italic text-center py-4">Nenhum produto adicionado ao pedido</p>
+                                        </div>
+                                        <div class="bg-pink-50 p-3.5 rounded-xl mt-2.5 flex justify-between items-center">
+                                            <span class="font-bold text-base">TOTAL DO PEDIDO:</span>
+                                            <span id="totalPedidoCalculado" class="font-bold text-xl text-pink-700 tabular-nums">R$ 0,00</span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label for="observacoesPedido" class="block text-sm font-medium text-gray-700 mb-1">Observações Especiais</label>
+                                        <textarea id="observacoesPedido" rows="2" placeholder="Ex: Sem açúcar, entrega às 15h, embalagem especial..." class="lourdes-input block w-full px-3 py-2 text-base shadow-sm uppercase-input"></textarea>
+                                    </div>
+
+                                    <div class="flex justify-end pt-1">
+                                        <button type="submit" class="btn-brand w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 text-sm sm:text-base">
+                                            <i class="fas fa-check-circle mr-2"></i> Finalizar Pedido
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Lista de Pedidos -->
+                            <div class="lourdes-card p-5 sm:p-6">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                                    <div>
+                                        <h2 class="text-xl font-bold tracking-tight">Pedidos Realizados</h2>
+                                        <p class="text-xs text-gray-500">Gestão e consulta dos pedidos registrados</p>
+                                    </div>
+                                    <div class="relative w-full sm:w-72">
+                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
+                                            <i class="fas fa-search"></i>
+                                        </span>
+                                        <input
+                                            type="text"
+                                            id="pesquisaPedidos"
+                                            placeholder="Pesquisar por cliente, item, status..."
+                                            class="lourdes-input block w-full pl-9 pr-8 py-2 text-sm shadow-sm"
+                                        >
+                                        <button
+                                            type="button"
+                                            id="limparPesquisaPedidos"
+                                            class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
+                                            title="Limpar pesquisa"
+                                        >
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+                                                <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horário</th>
+                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody id="listaPedidos" class="bg-white divide-y divide-gray-200">
+                                            <!-- Pedidos serão adicionados aqui via JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Coluna Direita Sticky: Prévia da Comanda (estilo original preservado) -->
+                        <div class="xl:sticky xl:top-6">
+                            <div class="lourdes-card p-5">
+                                <h2 class="text-lg font-semibold mb-3 text-center no-print">Pré-visualização da Comanda</h2>
+
+                                <!-- Toggle Button -->
+                                <div class="text-center mb-4 no-print">
+                                    <div class="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-1">
+                                        <button id="togglePrintMode" class="px-3 py-1.5 text-sm font-medium rounded-md bg-white text-pink-600 shadow-sm">
+                                            <i class="fas fa-print mr-1"></i> Impressão
+                                        </button>
+                                        <button id="toggleCopyMode" class="px-3 py-1.5 text-sm font-medium rounded-md text-gray-500 hover:text-pink-600">
+                                            <i class="fas fa-copy mr-1"></i> Copiar Imagem
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- COMANDA ORIGINAL 100% PRESERVADA -->
+                                <div id="previewNotinha" class="kitchen-receipt">
+                                    <div id="comandaHeader" class="text-center mb-4 border-b-2 border-dashed border-gray-400 pb-4">
+                                        <h3 class="text-lg font-bold">🧁 CONFEITARIA LOURDES 🧁</h3>
+                                        <p class="text-sm">COMANDA DE PRODUÇÃO</p>
+                                        <p class="text-xs">Rua Rio Japurá, 1130 - Bairro Alto</p>
+                                        <p class="text-xs">(41) 9807-5826</p>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="flex justify-between border-b border-gray-300 pb-1">
+                                            <span class="font-bold">CLIENTE:</span>
+                                            <span id="previewCliente" class="font-bold">-</span>
+                                        </div>
+                                        <div class="flex justify-between border-b border-gray-300 pb-1 mt-2">
+                                            <span class="font-bold">DATA/HORA:</span>
+                                            <span id="previewHorario" class="font-bold">-</span>
+                                        </div>
+                                        <div class="flex justify-between border-b border-gray-300 pb-1 mt-2">
+                                            <span class="font-bold" id="labelValorPreview">VALOR:</span>
+                                            <span id="previewTotal" class="font-bold text-lg">R$ 0,00</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <h4 class="font-bold text-center mb-2 bg-gray-200 p-2">📋 ITENS PARA PRODUZIR:</h4>
+                                        <div id="previewItens" class="text-sm leading-relaxed">
+                                            <p class="text-gray-500 italic">Aguardando descrição do pedido...</p>
+                                        </div>
+                                    </div>
+
+                                    <div id="previewDeposito" class="mb-4" style="display: none;">
+                                        <h4 class="font-bold text-center mb-2 bg-green-200 p-2">💰 SINAL:</h4>
+                                        <div id="previewDepositoTexto" class="text-sm leading-relaxed bg-green-50 p-2 border border-green-300">
+                                        </div>
+                                    </div>
+
+                                    <div id="previewObservacoes" class="mb-4" style="display: none;">
+                                        <h4 class="font-bold text-center mb-2 bg-yellow-200 p-2">⚠️ OBSERVAÇÕES ESPECIAIS:</h4>
+                                        <div id="previewObservacoesTexto" class="text-sm leading-relaxed bg-yellow-50 p-2 border border-yellow-300">
+                                        </div>
+                                    </div>
+
+                                    <!-- Seção do valor total para modo de impressão -->
+                                    <div id="valorTotalPrint" class="valor-total-section" style="display: none;">
+                                        <div class="flex justify-between">
+                                            <span class="valor-label" id="labelValorPrint">VALOR TOTAL:</span>
+                                            <span id="previewTotalPrint" class="valor-amount">R$ 0,00</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 space-y-2 no-print">
+                                    <button onclick="imprimirComanda()" class="btn-brand w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base">
+                                        <i class="fas fa-print mr-2"></i> Imprimir Comanda
+                                    </button>
+                                    <button onclick="copiarComandaImagem()" class="btn-outline-warm w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base">
+                                        <i class="fas fa-copy mr-2"></i> Copiar Imagem
+                                    </button>
+                                    <button type="button" id="limparPedido" onclick="registrarELimpar()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-red-600 rounded-lg font-medium text-white hover:bg-red-700 text-sm">
+                                        <i class="fas fa-trash mr-2"></i> Limpar Tudo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção Produção do Dia -->
+                <div id="contentProducao" class="tab-content">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <h2 class="text-2xl font-bold tracking-tight">Produção do Dia</h2>
+                                <div id="detalhesStatusContagem">
+                                    <span id="statusContagemTexto" class="producao-status-pill">
+                                        <span class="producao-status-dot"></span>Contagem inativa
+                                    </span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-500 mt-1">Acompanhe em tempo real o consolidado de salgados, doces e bolos para produção.</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button id="btnIniciarContagem" type="button" onclick="toggleContagemDia()" class="btn-brand inline-flex items-center justify-center px-4 py-2.5 text-sm">
+                                <i class="fas fa-play mr-2"></i> Iniciar Contagem do Dia
+                            </button>
+                            <button id="btnReiniciarContagem" type="button" onclick="reiniciarContagem()" style="display: none;" class="btn-outline-warm inline-flex items-center justify-center px-4 py-2.5 text-sm">
+                                <i class="fas fa-redo mr-2"></i> Reiniciar Contagem
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Ações do Relatório -->
+                    <div class="lourdes-card p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="producao-kpi-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
                             <div>
-                                <label for="observacoesPedido" class="block text-sm font-medium text-gray-700 mb-1">Observações Especiais</label>
-                                <textarea id="observacoesPedido" rows="3" placeholder="Ex: Sem açúcar, entrega às 15h, embalagem especial..." class="block w-full px-3 py-2 text-base rounded-md border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500 uppercase-input"></textarea>
+                                <h3 class="text-sm font-semibold">Relatório de Produção</h3>
+                                <p class="text-xs text-gray-500">Imprima na térmica, baixe em texto ou copie para enviar.</p>
                             </div>
-                            
-                            <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-pink-600 border border-transparent rounded-md font-semibold text-white hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 text-sm sm:text-base">
-                                <i class="fas fa-check-circle mr-2"></i> Finalizar Pedido
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnImprimirRelatorio" type="button" onclick="imprimirRelatorioProducao()" class="btn-brand inline-flex items-center justify-center px-4 py-2 text-sm">
+                                <i class="fas fa-print mr-2"></i> Imprimir Relatório
                             </button>
-                        </form>
+                            <button id="btnBaixarRelatorio" type="button" onclick="baixarRelatorioProducao()" class="btn-outline-warm inline-flex items-center justify-center px-3.5 py-2 text-sm">
+                                <i class="fas fa-download mr-2"></i> Baixar (.txt)
+                            </button>
+                            <button id="btnCopiarRelatorio" type="button" onclick="copiarRelatorioProducao()" class="btn-outline-warm inline-flex items-center justify-center px-3.5 py-2 text-sm">
+                                <i class="fas fa-copy mr-2"></i> Copiar Relatório
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Pré-visualização da Comanda para Cozinha -->
-                    <div class="bg-white border border-gray-200 p-4 sm:p-6 rounded-lg">
-                        <h2 class="text-lg sm:text-xl font-semibold mb-3 sm:mb-4 text-center text-pink-700 no-print">Pré-visualização da Comanda</h2>
-                        
-                        <!-- Toggle Button -->
-                        <div class="text-center mb-4 no-print">
-                            <div class="inline-flex rounded-lg border border-gray-200 bg-gray-100 p-1">
-                                <button id="togglePrintMode" class="px-3 py-2 text-sm font-medium rounded-md bg-white text-pink-600 shadow-sm">
-                                    <i class="fas fa-print mr-1"></i> Impressão
-                                </button>
-                                <button id="toggleCopyMode" class="px-3 py-2 text-sm font-medium rounded-md text-gray-500 hover:text-pink-600">
-                                    <i class="fas fa-copy mr-1"></i> Copiar Imagem
-                                </button>
+                    <!-- Conteúdo Consolidado -->
+                    <div id="detalhesConteudo" class="space-y-6">
+                        <div class="lourdes-card p-8 sm:p-12 text-center">
+                            <div class="producao-empty-icon mx-auto mb-4">
+                                <i class="fas fa-hourglass-start"></i>
                             </div>
-                        </div>
-                        
-                        <div id="previewNotinha" class="kitchen-receipt">
-                            <div id="comandaHeader" class="text-center mb-4 border-b-2 border-dashed border-gray-400 pb-4">
-                                <h3 class="text-lg font-bold">🧁 CONFEITARIA LOURDES 🧁</h3>
-                                <p class="text-sm">COMANDA DE PRODUÇÃO</p>
-                                <p class="text-xs">Rua Rio Japurá, 1130 - Bairro Alto</p>
-                                <p class="text-xs">(41) 9807-5826</p>
-                            </div>
-                            
-                            <div class="mb-4">
-                                <div class="flex justify-between border-b border-gray-300 pb-1">
-                                    <span class="font-bold">CLIENTE:</span>
-                                    <span id="previewCliente" class="font-bold">-</span>
-                                </div>
-                                <div class="flex justify-between border-b border-gray-300 pb-1 mt-2">
-                                    <span class="font-bold">DATA/HORA:</span>
-                                    <span id="previewHorario" class="font-bold">-</span>
-                                </div>
-                                <div class="flex justify-between border-b border-gray-300 pb-1 mt-2">
-<span class="font-bold" id="labelValorPreview">VALOR:</span>
-                                    <span id="previewTotal" class="font-bold text-lg">R$ 0,00</span>
-                                </div>
-                            </div>
-                            
-                            <div class="mb-4">
-                                <h4 class="font-bold text-center mb-2 bg-gray-200 p-2">📋 ITENS PARA PRODUZIR:</h4>
-                                <div id="previewItens" class="text-sm leading-relaxed">
-                                    <p class="text-gray-500 italic">Aguardando descrição do pedido...</p>
-                                </div>
-                            </div>
-
-                            <div id="previewDeposito" class="mb-4" style="display: none;">
-                                <h4 class="font-bold text-center mb-2 bg-green-200 p-2">💰 SINAL:</h4>
-                                <div id="previewDepositoTexto" class="text-sm leading-relaxed bg-green-50 p-2 border border-green-300">
-                                </div>
-                            </div>
-                            
-                            <div id="previewObservacoes" class="mb-4" style="display: none;">
-                                <h4 class="font-bold text-center mb-2 bg-yellow-200 p-2">⚠️ OBSERVAÇÕES ESPECIAIS:</h4>
-                                <div id="previewObservacoesTexto" class="text-sm leading-relaxed bg-yellow-50 p-2 border border-yellow-300">
-                                </div>
-                            </div>
-                            
-                            <!-- Seção do valor total para modo de impressão -->
-                            <div id="valorTotalPrint" class="valor-total-section" style="display: none;">
-                                <div class="flex justify-between">
-<span class="valor-label" id="labelValorPrint">VALOR TOTAL:</span>
-                                    <span id="previewTotalPrint" class="valor-amount">R$ 0,00</span>
-                                </div>
-                            </div>
-                            
-                        </div>
-                        
-                        <div class="text-center mt-3 sm:mt-4 no-print space-x-2">
-<button onclick="imprimirComanda()" class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-white hover:bg-blue-700 text-sm sm:text-base">
-                                <i class="fas fa-print mr-2"></i> Imprimir Comanda
-                            </button>
-                            <button onclick="copiarComandaImagem()" class="inline-flex items-center justify-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-white hover:bg-green-700 text-sm sm:text-base">
-                                <i class="fas fa-copy mr-2"></i> Copiar Imagem
-                            </button>
-                        </div>
-<div class="mt-2 no-print">
-                            <button type="button" id="limparPedido" onclick="registrarELimpar()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-red-600 border border-transparent rounded-md font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 text-sm sm:text-base">
-                                <i class="fas fa-trash mr-2"></i> Limpar Tudo
-                            </button>
-                        </div>
-                        <!-- Botão Detalhes -->
-                        <div class="mt-1 no-print">
-                            <button type="button" onclick="abrirModalDetalhes()" id="btnDetalhes" class="w-full inline-flex items-center justify-center px-4 py-2 bg-purple-600 border border-transparent rounded-md font-semibold text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 text-sm sm:text-base">
-                                <i class="fas fa-chart-bar mr-2"></i> Detalhes
+                            <h3 class="text-lg font-semibold mb-1">Contagem do dia inativa</h3>
+                            <p class="text-sm text-gray-500 max-w-md mx-auto mb-5">Ative a contagem do dia para consolidar automaticamente todos os salgados, doces e bolos dos próximos pedidos.</p>
+                            <button type="button" onclick="toggleContagemDia()" class="btn-brand inline-flex items-center px-5 py-2.5 text-sm">
+                                <i class="fas fa-play mr-2"></i> Iniciar Contagem do Dia
                             </button>
                         </div>
                     </div>
                 </div>
-
-                <!-- Lista de Pedidos -->
-                <div class="mt-6 sm:mt-8">
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3 sm:mb-4">
-                        <h2 class="text-lg sm:text-xl font-semibold text-pink-700">Pedidos Realizados</h2>
-                        <div class="relative w-full sm:w-72">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <input
-                                type="text"
-                                id="pesquisaPedidos"
-                                placeholder="Pesquisar por cliente, item, status..."
-                                class="block w-full pl-9 pr-8 py-2 text-sm rounded-md border border-gray-300 shadow-sm focus:border-pink-500 focus:ring-pink-500"
-                            >
-                            <button
-                                type="button"
-                                id="limparPesquisaPedidos"
-                                class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
-                                title="Limpar pesquisa"
-                            >
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
-                                    <th class="hidden sm:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horário</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th class="px-3 sm:px-6 py-2 sm:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-                                </tr>
-                            </thead>
-
-                            <tbody id="listaPedidos" class="bg-white divide-y divide-gray-200">
-                                <!-- Pedidos serão adicionados aqui via JavaScript -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Modal de Detalhes de Produção -->
-    <div id="modalDetalhes" class="confirmation-modal">
-        <div class="confirmation-modal-content" style="max-width: 500px; text-align: left;">
-            <div class="confirmation-modal-icon" style="background: linear-gradient(135deg, #ede9fe 0%, #e0e7ff 100%);">
-                <i class="fas fa-chart-bar" style="color: #7c3aed;"></i>
-            </div>
-            <div class="confirmation-modal-title" style="text-align: center; color: #7c3aed;">Detalhes de Produção</div>
-
-            <div id="detalhesStatusContagem" class="text-center mb-4">
-                <span id="statusContagemTexto" class="text-sm font-medium text-gray-500">Contagem inativa</span>
-            </div>
-
-            <div id="detalhesConteudo" class="space-y-4">
-                <!-- Conteúdo será preenchido via JavaScript -->
-                <div class="text-center text-gray-500 py-8">
-                    <i class="fas fa-hourglass-start text-4xl mb-3"></i>
-                    <p>Ative a contagem do dia para começar.</p>
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-2 mt-4">
-                <button id="btnIniciarContagem" onclick="toggleContagemDia()" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-indigo-600 border border-transparent rounded-md font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 text-sm sm:text-base">
-                    <i class="fas fa-play mr-2"></i> Iniciar Contagem do Dia
-                </button>
-                <button id="btnReiniciarContagem" onclick="reiniciarContagem()" style="display: none;" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-orange-600 border border-transparent rounded-md font-semibold text-white hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 text-sm sm:text-base">
-                    <i class="fas fa-redo mr-2"></i> Reiniciar Contagem
-                </button>
-                <div class="flex flex-col space-y-2">
-                    <button id="btnImprimirRelatorio" onclick="imprimirRelatorioProducao()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-pink-600 border border-transparent rounded-md font-semibold text-white hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pink-500 text-sm sm:text-base">
-                        <i class="fas fa-print mr-2"></i> Imprimir Relatório
-                    </button>
-                    <button id="btnBaixarRelatorio" onclick="baixarRelatorioProducao()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 text-sm sm:text-base">
-                        <i class="fas fa-download mr-2"></i> Baixar Relatório (.txt)
-                    </button>
-                    <button id="btnCopiarRelatorio" onclick="copiarRelatorioProducao()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-green-600 border border-transparent rounded-md font-semibold text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 text-sm sm:text-base">
-                        <i class="fas fa-copy mr-2"></i> Copiar Relatório
-                    </button>
-                </div>
-                <button onclick="fecharModalDetalhes()" class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-gray-200 border border-transparent rounded-md font-semibold text-gray-700 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 text-sm sm:text-base">
-                    <i class="fas fa-times mr-2"></i> Fechar
-                </button>
-            </div>
-        </div>
+        </main>
     </div>
 
     <!-- Área dedicada para impressão do relatório (mesmas dimensões da comanda) -->
@@ -670,11 +763,62 @@
         // Verificar autenticação ao carregar a página
         document.addEventListener('DOMContentLoaded', function() {
             verificarAutenticacao();
+            configurarDrawerMobile();
+            configurarColapsoSidebar();
         });
+
+        function configurarColapsoSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            const btnRecolher = document.getElementById('btnRecolherSidebar');
+            if (!sidebar || !btnRecolher) return;
+
+            const aplicarEstado = (recolhido) => {
+                sidebar.classList.toggle('collapsed', recolhido);
+                btnRecolher.title = recolhido ? 'Expandir menu' : 'Recolher menu';
+                btnRecolher.setAttribute('aria-label', recolhido ? 'Expandir menu' : 'Recolher menu');
+                btnRecolher.setAttribute('aria-expanded', String(!recolhido));
+            };
+
+            const salvo = localStorage.getItem('sidebarCollapsed') === 'true';
+            aplicarEstado(salvo);
+
+            btnRecolher.addEventListener('click', () => {
+                const novoEstado = !sidebar.classList.contains('collapsed');
+                aplicarEstado(novoEstado);
+                localStorage.setItem('sidebarCollapsed', String(novoEstado));
+            });
+        }
+
+        function configurarDrawerMobile() {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const btnAbrir = document.getElementById('btnAbrirMenu');
+            if (!sidebar || !backdrop || !btnAbrir) return;
+
+            const fechar = () => {
+                sidebar.classList.remove('open');
+                backdrop.classList.remove('open');
+            };
+
+            btnAbrir.addEventListener('click', () => {
+                sidebar.classList.add('open');
+                backdrop.classList.add('open');
+            });
+
+            backdrop.addEventListener('click', fechar);
+
+            sidebar.querySelectorAll('.tab-btn, .sidebar-action-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (window.innerWidth < 1024) {
+                        fechar();
+                    }
+                });
+            });
+        }
 
         function verificarAutenticacao() {
             const usuarioLogado = localStorage.getItem('usuarioLogado');
-            
+
             if (!usuarioLogado) {
                 // Usuário não está logado, redirecionar para login
                 window.location.href = 'index.html';
@@ -684,7 +828,7 @@
             // Exibir nome do usuário
             document.getElementById('nomeUsuario').textContent = usuarioLogado.charAt(0).toUpperCase() + usuarioLogado.slice(1);
 
-// Configurar botão de logout
+            // Configurar botão de logout
             document.getElementById('btnLogout').addEventListener('click', function() {
                 showConfirmationModal(
                     'Sair do Sistema',
@@ -701,7 +845,7 @@
             // Limpar dados de autenticação
             localStorage.removeItem('usuarioLogado');
             localStorage.removeItem('dataLogin');
-            
+
             // Redirecionar para login
             window.location.href = 'index.html';
         }
@@ -713,10 +857,10 @@
                 const agora = new Date();
                 const login = new Date(dataLogin);
                 const diferencaHoras = (agora - login) / (1000 * 60 * 60);
-                
+
                 // Se passou mais de 8 horas, fazer logout automático
                 if (diferencaHoras > 8) {
-showNotification('Sessão Expirada!', 'Sua sessão expirou. Faça login novamente.', 'warning');
+                    showNotification('Sessão Expirada!', 'Sua sessão expirou. Faça login novamente.', 'warning');
                     logout();
                 }
             }

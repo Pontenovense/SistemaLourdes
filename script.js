@@ -148,6 +148,7 @@ function executarUndo() {
             pedidos.push(pedido);
             salvarEstadoContabilidade();
             atualizarListaPedidos();
+            if (contagemAtiva) atualizarAbaProducao();
             showNotification('Desfeito!', `Pedido de "${pedido.cliente}" restaurado.`, 'success');
             break;
         }
@@ -553,21 +554,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Inicializar no modo impressão
     ativarModoImpressao();
 
-    // Formulário de Produto
-    document.getElementById('formProduto').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const novoProduto = {
-            id: produtos.length > 0 ? Math.max(...produtos.map(p => p.id)) + 1 : 1,
-            nome: document.getElementById('nomeProduto').value,
-            preco: parseFloat(document.getElementById('precoProduto').value),
-            descricao: document.getElementById('descricaoProduto').value
-        };
-        produtos.push(novoProduto);
-        atualizarListaProdutos();
-        atualizarSelectProdutos();
-        this.reset();
-        showNotification('Produto Cadastrado!', `${novoProduto.nome} foi adicionado com sucesso ao catálogo.`, 'success');
-    });
+    // Formulário de Produto (somente se existir na página)
+    const formProduto = document.getElementById('formProduto');
+    if (formProduto) {
+        formProduto.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const novoProduto = {
+                id: produtos.length > 0 ? Math.max(...produtos.map(p => p.id)) + 1 : 1,
+                nome: document.getElementById('nomeProduto').value,
+                preco: parseFloat(document.getElementById('precoProduto').value),
+                descricao: document.getElementById('descricaoProduto').value
+            };
+            produtos.push(novoProduto);
+            atualizarListaProdutos();
+            atualizarSelectProdutos();
+            this.reset();
+            showNotification('Produto Cadastrado!', `${novoProduto.nome} foi adicionado com sucesso ao catálogo.`, 'success');
+        });
+    }
 
     // Formulário de Pedido
     document.getElementById('formPedido').addEventListener('submit', function(e) {
@@ -630,6 +634,7 @@ document.addEventListener('DOMContentLoaded', function() {
         pedidos.push(novoPedido);
         salvarEstadoContabilidade();
         atualizarListaPedidos();
+        if (contagemAtiva) atualizarAbaProducao();
 
         // Limpar formulário e produtos
         this.reset();
@@ -833,9 +838,16 @@ function calcularTotalItemPedidoDiversos() {
     
     // Inicializar modo da comanda (padrão: impressão)
     setComandaMode(true);
-    
+
     // Inicializar Kits Festas
     inicializarKitsFestas();
+
+    // Inicializar aba Produção do Dia
+    atualizarAbaProducao();
+    const tabProducaoBtn = document.getElementById('tabProducao');
+    if (tabProducaoBtn) {
+        tabProducaoBtn.addEventListener('click', atualizarAbaProducao);
+    }
 });
 
 // Função para alternar entre modos da comanda
@@ -950,15 +962,7 @@ function atualizarListaProdutos() {
         <tr>
             <td class="px-6 py-4 whitespace-nowrap font-medium">${produto.nome}</td>
             <td class="px-6 py-4 whitespace-nowrap">${formatarMoeda(produto.preco)}</td>
-            <td class="px-6 py-4">${produto.descricao || '-'}</td>
-            <td class="px-6 py-4 whitespace-nowrap">
-                <button onclick="editarProduto(${produto.id})" class="text-pink-600 hover:text-pink-900 mr-2" title="Editar">
-                    <i class="fas fa-edit"></i>
-                </button>
-                <button onclick="excluirProduto(${produto.id})" class="text-red-600 hover:text-red-900" title="Excluir">
-                    <i class="fas fa-trash"></i>
-                </button>
-            </td>
+            <td class="hidden sm:table-cell px-6 py-4">${produto.descricao || '-'}</td>
         </tr>
     `).join('');
 }
@@ -1316,6 +1320,7 @@ function cancelarPedido(id) {
             pedidos = pedidos.filter(p => p.id !== id);
             salvarEstadoContabilidade();
             atualizarListaPedidos();
+            if (contagemAtiva) atualizarAbaProducao();
             showNotification('Pedido Cancelado!', `Pedido de ${pedido.cliente} foi cancelado.`, 'error');
         },
         null,
@@ -2400,6 +2405,60 @@ function limparTudoPedido() {
 
 // ===== FUNÇÕES DE DETALHES DE PRODUÇÃO =====
 
+function gerarHtmlProducaoInativa() {
+    return `
+        <div class="lourdes-card p-8 sm:p-12 text-center">
+            <div class="producao-empty-icon mx-auto mb-4">
+                <i class="fas fa-hourglass-start"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-1">Contagem do dia inativa</h3>
+            <p class="text-sm text-gray-500 max-w-md mx-auto mb-5">Ative a contagem do dia para consolidar automaticamente todos os salgados, doces e bolos dos próximos pedidos.</p>
+            <button type="button" onclick="toggleContagemDia()" class="btn-brand inline-flex items-center px-5 py-2.5 text-sm">
+                <i class="fas fa-play mr-2"></i> Iniciar Contagem do Dia
+            </button>
+        </div>
+    `;
+}
+
+function atualizarAbaProducao() {
+    const btnIniciarContagem = document.getElementById('btnIniciarContagem');
+    const btnReiniciarContagem = document.getElementById('btnReiniciarContagem');
+    const statusContagemTexto = document.getElementById('statusContagemTexto');
+
+    if (contagemAtiva && inicioContagemTimestamp) {
+        if (btnIniciarContagem) {
+            btnIniciarContagem.style.display = 'none';
+        }
+        if (btnReiniciarContagem) {
+            btnReiniciarContagem.style.display = 'inline-flex';
+        }
+        if (statusContagemTexto) {
+            const dataInicio = new Date(inicioContagemTimestamp);
+            statusContagemTexto.className = 'producao-status-pill ativa';
+            statusContagemTexto.innerHTML = `<span class="producao-status-dot"></span>Contagem ativa desde ${dataInicio.toLocaleTimeString('pt-BR')}`;
+        }
+
+        const totais = calcularDetalhesProducao();
+        exibirDetalhesProducao(totais);
+    } else {
+        if (btnIniciarContagem) {
+            btnIniciarContagem.style.display = 'inline-flex';
+        }
+        if (btnReiniciarContagem) {
+            btnReiniciarContagem.style.display = 'none';
+        }
+        if (statusContagemTexto) {
+            statusContagemTexto.className = 'producao-status-pill';
+            statusContagemTexto.innerHTML = '<span class="producao-status-dot"></span>Contagem inativa';
+        }
+
+        const detalhesConteudo = document.getElementById('detalhesConteudo');
+        if (detalhesConteudo) {
+            detalhesConteudo.innerHTML = gerarHtmlProducaoInativa();
+        }
+    }
+}
+
 // Função para alternar (ativar) a contagem do dia
 function toggleContagemDia() {
     if (!contagemAtiva) {
@@ -2407,29 +2466,8 @@ function toggleContagemDia() {
         contagemAtiva = true;
         inicioContagemTimestamp = new Date().toISOString();
         salvarEstadoContabilidade();
-        
-        // Atualizar botão
-        const btnIniciarContagem = document.getElementById('btnIniciarContagem');
-        if (btnIniciarContagem) {
-            btnIniciarContagem.style.display = 'none';
-        }
-        
-        // Mostrar botão de reiniciar
-        const btnReiniciarContagem = document.getElementById('btnReiniciarContagem');
-        if (btnReiniciarContagem) {
-            btnReiniciarContagem.style.display = 'block';
-        }
-        
-        // Atualizar status
-        const statusContagemTexto = document.getElementById('statusContagemTexto');
-        if (statusContagemTexto) {
-            const dataInicio = new Date(inicioContagemTimestamp);
-            statusContagemTexto.innerHTML = `<span class="text-green-600">✅ Contagem ativa desde: ${dataInicio.toLocaleTimeString('pt-BR')}</span>`;
-        }
+        atualizarAbaProducao();
 
-        const totais = calcularDetalhesProducao();
-        exibirDetalhesProducao(totais);
-        
         showNotification('Contagem Iniciada!', 'A contagem de produção foi iniciada. Todos os pedidos feitos a partir de agora serão contabilizados.', 'success');
     }
 }
@@ -2444,36 +2482,8 @@ function reiniciarContagem() {
             contagemAtiva = false;
             inicioContagemTimestamp = null;
             salvarEstadoContabilidade();
+            atualizarAbaProducao();
 
-            // Atualizar botão Iniciar
-            const btnIniciarContagem = document.getElementById('btnIniciarContagem');
-            if (btnIniciarContagem) {
-                btnIniciarContagem.style.display = 'block';
-            }
-
-            // Esconder botão de reiniciar
-            const btnReiniciarContagem = document.getElementById('btnReiniciarContagem');
-            if (btnReiniciarContagem) {
-                btnReiniciarContagem.style.display = 'none';
-            }
-
-            // Atualizar status
-            const statusContagemTexto = document.getElementById('statusContagemTexto');
-            if (statusContagemTexto) {
-                statusContagemTexto.innerHTML = '<span class="text-gray-500">Contagem inativa</span>';
-            }
-
-            // Limpar conteúdo
-            const detalhesConteudo = document.getElementById('detalhesConteudo');
-            if (detalhesConteudo) {
-                detalhesConteudo.innerHTML = `
-                    <div class="text-center text-gray-500 py-8">
-                        <i class="fas fa-hourglass-start text-4xl mb-3"></i>
-                        <p>Ative a contagem do dia para começar.</p>
-                    </div>
-                `;
-            }
-            
             showNotification('Contagem Reiniciada!', 'A contagem foi reiniciada. Todos os totais foram zerados.', 'warning');
         },
         null,
@@ -2815,65 +2825,13 @@ function calcularDetalhesProducao() {
     return totais;
 }
 
-// Função para abrir o modal de detalhes
+// Função para abrir a aba dedicada de Produção do Dia
 function abrirModalDetalhes() {
-    const modal = document.getElementById('modalDetalhes');
-    
-    if (!modal) {
-        showNotification('Erro!', 'Modal de detalhes não encontrado.', 'error');
-        return;
-    }
-    
-    // Mostrar modal
-    modal.classList.add('show');
-    
-    // Atualizar estado dos botões baseado na contagem
-    const btnIniciarContagem = document.getElementById('btnIniciarContagem');
-    const btnReiniciarContagem = document.getElementById('btnReiniciarContagem');
-    const statusContagemTexto = document.getElementById('statusContagemTexto');
-    
-    if (contagemAtiva && inicioContagemTimestamp) {
-        // Contagem ativa - mostrar botão Reiniciar
-        if (btnIniciarContagem) {
-            btnIniciarContagem.style.display = 'none';
-        }
-        if (btnReiniciarContagem) {
-            btnReiniciarContagem.style.display = 'block';
-        }
-        
-        // Atualizar status
-        if (statusContagemTexto) {
-            const dataInicio = new Date(inicioContagemTimestamp);
-            statusContagemTexto.innerHTML = `<span class="text-green-600">✅ Contagem ativa desde: ${dataInicio.toLocaleTimeString('pt-BR')}</span>`;
-        }
-        
-        // Calcular e mostrar detalhes
-        const totais = calcularDetalhesProducao();
-        exibirDetalhesProducao(totais);
+    const tabProducao = document.getElementById('tabProducao');
+    if (tabProducao) {
+        tabProducao.click();
     } else {
-        // Contagem inativa - mostrar botão Iniciar
-        if (btnIniciarContagem) {
-            btnIniciarContagem.style.display = 'block';
-        }
-        if (btnReiniciarContagem) {
-            btnReiniciarContagem.style.display = 'none';
-        }
-        
-        // Atualizar status
-        if (statusContagemTexto) {
-            statusContagemTexto.innerHTML = '<span class="text-gray-500">Contagem inativa</span>';
-        }
-        
-        // Mostrar mensagem de ativação
-        const detalhesConteudo = document.getElementById('detalhesConteudo');
-        if (detalhesConteudo) {
-            detalhesConteudo.innerHTML = `
-                <div class="text-center text-gray-500 py-8">
-                    <i class="fas fa-hourglass-start text-4xl mb-3"></i>
-                    <p>Ative a contagem do dia para começar.</p>
-                </div>
-            `;
-        }
+        atualizarAbaProducao();
     }
 }
 
@@ -2881,115 +2839,128 @@ function formatarKgBolo(kg) {
     return (Number(kg) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 }
 
-// Função auxiliar para exibir os detalhes de produção no modal
+// Função auxiliar para exibir os detalhes de produção na aba Produção do Dia
 function exibirDetalhesProducao(totais) {
     const detalhesConteudo = document.getElementById('detalhesConteudo');
-    
-    if (!detalhesConteudo) return;
-    
-    // Salgados
-    let salgadosHtml = '';
-    if (Object.keys(totais.salgadosPorTipo).length > 0) {
-        salgadosHtml = Object.entries(totais.salgadosPorTipo)
-            .sort((a, b) => b[1] - a[1])
-            .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
-            .join('');
-    } else {
-        salgadosHtml = '<p class="text-gray-500 italic">Nenhum salgado registrado</p>';
-    }
-    
-    // Doces
-    let docesHtml = '';
-    if (Object.keys(totais.docesPorTipo).length > 0) {
-        docesHtml = Object.entries(totais.docesPorTipo)
-            .sort((a, b) => b[1] - a[1])
-            .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
-            .join('');
-    } else {
-        docesHtml = '<p class="text-gray-500 italic">Nenhum doce registrado</p>';
-    }
 
-    // Bolos por sabor (exibe apenas quando houver)
+    if (!detalhesConteudo) return;
+
+    const renderizarLinhas = (entries, formatarValor = v => String(v)) => entries
+        .sort((a, b) => b[1] - a[1])
+        .map(([nome, valor]) => `
+            <div class="producao-list-row">
+                <span class="text-sm font-medium">${escaparHtml(nome)}</span>
+                <span class="producao-qty-badge tabular-nums">${escaparHtml(formatarValor(valor))}</span>
+            </div>
+        `)
+        .join('');
+
+    const salgadosEntries = Object.entries(totais.salgadosPorTipo || {});
+    const salgadosHtml = salgadosEntries.length > 0
+        ? renderizarLinhas(salgadosEntries)
+        : '<p class="text-sm text-gray-500 italic py-4 text-center">Nenhum salgado registrado nesta contagem</p>';
+
+    const docesEntries = Object.entries(totais.docesPorTipo || {});
+    const docesHtml = docesEntries.length > 0
+        ? renderizarLinhas(docesEntries)
+        : '<p class="text-sm text-gray-500 italic py-4 text-center">Nenhum doce registrado nesta contagem</p>';
+
     const bolosEntries = Object.entries(totais.bolosDetalhes || {});
     const bolosSecaoHtml = bolosEntries.length > 0 ? `
-        <div class="bg-white p-3 rounded border border-gray-200">
-            <h4 class="font-semibold text-green-600 mb-2">🎂 Bolos por Sabor:</h4>
-            <div class="space-y-1 text-sm">
-                ${bolosEntries
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([sabor, kg]) => `<div class="flex justify-between"><span>${sabor}</span><span class="font-bold">${formatarKgBolo(kg)} kg</span></div>`)
-                    .join('')}
+        <div class="lourdes-card p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-200">
+                <h4 class="font-semibold text-base flex items-center gap-2">
+                    <i class="fas fa-birthday-cake text-pink-700"></i>
+                    <span>Bolos por Sabor</span>
+                </h4>
+                <span class="producao-qty-badge tabular-nums">${escaparHtml(formatarKgBolo(totais.boloKgTotal))} kg</span>
             </div>
+            <div>${renderizarLinhas(bolosEntries, kg => `${formatarKgBolo(kg)} kg`)}</div>
         </div>
     ` : '';
 
-    // Outros / Diversos (exibe apenas quando houver)
     const outrosEntries = Object.entries(totais.outrosPorTipo || {});
     const outrosSecaoHtml = outrosEntries.length > 0 ? `
-        <div class="bg-white p-3 rounded border border-gray-200">
-            <h4 class="font-semibold text-purple-600 mb-2">📌 Outros / Diversos:</h4>
-            <div class="space-y-1 text-sm">
-                ${outrosEntries
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([nome, qty]) => `<div class="flex justify-between"><span>${nome}</span><span class="font-bold">${qty}</span></div>`)
-                    .join('')}
+        <div class="lourdes-card p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-200">
+                <h4 class="font-semibold text-base flex items-center gap-2">
+                    <i class="fas fa-boxes text-pink-700"></i>
+                    <span>Outros / Diversos</span>
+                </h4>
+                <span class="producao-qty-badge tabular-nums">${totais.outrosTotais} un</span>
             </div>
+            <div>${renderizarLinhas(outrosEntries)}</div>
         </div>
     ` : '';
-    
+
     detalhesConteudo.innerHTML = `
-        <!-- Resumo Geral -->
-        <div class="bg-gradient-to-r from-pink-50 to-purple-50 p-4 rounded-lg border border-pink-200 mb-4">
-            <h3 class="font-bold text-lg text-pink-700 mb-3 text-center">📊 RESUMO DE PRODUÇÃO</h3>
-            <div class="grid grid-cols-4 gap-2 text-center">
-                <div class="bg-white p-2 rounded shadow-sm">
-                    <div class="text-2xl font-bold text-blue-600">${totais.pedidosContados}</div>
-                    <div class="text-xs text-gray-600">Pedidos</div>
+        <!-- Faixa de 4 KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="lourdes-card producao-kpi-card p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Pedidos</span>
+                    <span class="producao-kpi-icon"><i class="fas fa-receipt"></i></span>
                 </div>
-                <div class="bg-white p-2 rounded shadow-sm">
-                    <div class="text-2xl font-bold text-pink-600">${totais.salgadosTotais}</div>
-                    <div class="text-xs text-gray-600">Salgados</div>
+                <div class="text-2xl sm:text-3xl font-bold tabular-nums">${totais.pedidosContados}</div>
+                <p class="text-xs text-gray-500 mt-1">Contabilizados hoje</p>
+            </div>
+            <div class="lourdes-card producao-kpi-card p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Salgados</span>
+                    <span class="producao-kpi-icon"><i class="fas fa-utensils"></i></span>
                 </div>
-                <div class="bg-white p-2 rounded shadow-sm">
-                    <div class="text-2xl font-bold text-yellow-600">${totais.docesTotais}</div>
-                    <div class="text-xs text-gray-600">Doces</div>
+                <div class="text-2xl sm:text-3xl font-bold tabular-nums">${totais.salgadosTotais} <span class="text-sm font-medium text-gray-500">un</span></div>
+                <p class="text-xs text-gray-500 mt-1">${salgadosEntries.length} tipo(s) ativo(s)</p>
+            </div>
+            <div class="lourdes-card producao-kpi-card p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Doces</span>
+                    <span class="producao-kpi-icon"><i class="fas fa-cookie-bite"></i></span>
                 </div>
-                <div class="bg-white p-2 rounded shadow-sm">
-                    <div class="text-2xl font-bold text-green-600">${formatarKgBolo(totais.boloKgTotal)}</div>
-                    <div class="text-xs text-gray-600">KG Bolo</div>
+                <div class="text-2xl sm:text-3xl font-bold tabular-nums">${totais.docesTotais} <span class="text-sm font-medium text-gray-500">un</span></div>
+                <p class="text-xs text-gray-500 mt-1">${docesEntries.length} tipo(s) ativo(s)</p>
+            </div>
+            <div class="lourdes-card producao-kpi-card p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Bolos</span>
+                    <span class="producao-kpi-icon"><i class="fas fa-birthday-cake"></i></span>
                 </div>
+                <div class="text-2xl sm:text-3xl font-bold tabular-nums">${escaparHtml(formatarKgBolo(totais.boloKgTotal))} <span class="text-sm font-medium text-gray-500">kg</span></div>
+                <p class="text-xs text-gray-500 mt-1">${bolosEntries.length} sabor(es) ativo(s)</p>
             </div>
         </div>
 
-        <!-- Detalhamento Pedidos -->
-        <div class="bg-white p-3 rounded border border-gray-200">
-            <h4 class="font-semibold text-blue-700 mb-2">📦 Pedidos a Produzir:</h4>
-            <div class="text-sm">
-                <div class="flex justify-between">
-                    <span>Total de pedidos contabilizados</span>
-                    <span class="font-bold">${totais.pedidosContados}</span>
+        <!-- Detalhamento por Tipo -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="lourdes-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-200">
+                    <h4 class="font-semibold text-base flex items-center gap-2">
+                        <i class="fas fa-utensils text-pink-700"></i>
+                        <span>Salgados por Tipo</span>
+                    </h4>
+                    <span class="producao-qty-badge tabular-nums">${totais.salgadosTotais} un</span>
                 </div>
+                <div>${salgadosHtml}</div>
             </div>
-        </div>
 
-        <!-- Detalhamento Salgados -->
-        <div class="bg-white p-3 rounded border border-gray-200">
-            <h4 class="font-semibold text-pink-700 mb-2">🥟 Salgados por Tipo:</h4>
-            <div class="space-y-1 text-sm">${salgadosHtml}</div>
-        </div>
+            <div class="lourdes-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-200">
+                    <h4 class="font-semibold text-base flex items-center gap-2">
+                        <i class="fas fa-cookie-bite text-pink-700"></i>
+                        <span>Doces por Tipo</span>
+                    </h4>
+                    <span class="producao-qty-badge tabular-nums">${totais.docesTotais} un</span>
+                </div>
+                <div>${docesHtml}</div>
+            </div>
 
-        <!-- Detalhamento Doces -->
-        <div class="bg-white p-3 rounded border border-gray-200">
-            <h4 class="font-semibold text-yellow-700 mb-2">🍬 Doces por Tipo:</h4>
-            <div class="space-y-1 text-sm">${docesHtml}</div>
+            ${bolosSecaoHtml}
+            ${outrosSecaoHtml}
         </div>
-
-        ${bolosSecaoHtml}
-        ${outrosSecaoHtml}
     `;
 }
 
-// Função para fechar o modal de detalhes
+// Mantida por compatibilidade caso chamada externamente
 function fecharModalDetalhes() {
     const modal = document.getElementById('modalDetalhes');
 

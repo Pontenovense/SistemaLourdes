@@ -4,8 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Login - Sistema Confeitaria Lourdes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-<link rel="icon" href="assets/cake.png" type="image/png">
+    <link rel="icon" href="assets/cake.png" type="image/png">
     <link rel="apple-touch-icon" href="assets/cake.png">
     <link
         rel="stylesheet"
@@ -13,25 +16,26 @@
     />
     <style>
         .login-bg {
-            background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%);
+            background: radial-gradient(circle at top left, #FDF2F4 0%, #FAF7F5 55%, #F5EBE0 100%);
             min-height: 100vh;
         }
         .login-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #FFFFFF;
+            border: 1px solid #E8DFD8;
+            box-shadow: 0 20px 45px -18px rgba(35, 24, 21, 0.14);
         }
-        .floating-icon {
-            animation: float 3s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%,
-            100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-10px);
-            }
+        .login-emblem {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1rem;
+            border-radius: 16px;
+            background: #F5EBE0;
+            color: #9F1239;
+            border: 1px solid #E8DFD8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
         }
         .shake {
             animation: shake 0.5s ease-in-out;
@@ -49,42 +53,17 @@
             }
         }
 
-        /* Responsividade Mobile */
         @media (max-width: 768px) {
             .login-card {
                 margin: 1rem;
                 padding: 1.5rem;
-            }
-            .floating-icon {
-                font-size: 3rem;
-            }
-            h1 {
-                font-size: 2rem;
-            }
-            .demo-info {
-                font-size: 0.75rem;
             }
         }
 
         @media (max-width: 480px) {
             .login-card {
                 margin: 0.5rem;
-                padding: 1rem;
-            }
-            .floating-icon {
-                font-size: 2.5rem;
-                margin-bottom: 1rem;
-            }
-            h1 {
-                font-size: 1.75rem;
-            }
-            input,
-            button {
-                padding: 0.875rem;
-                font-size: 1rem;
-            }
-            .demo-info {
-                padding: 0.75rem;
+                padding: 1.25rem;
             }
         }
     </style>
@@ -96,37 +75,36 @@
     <button id="toggleDarkMode" title="Alternar modo escuro">
         <i class="fas fa-moon"></i>
     </button>
-    <div class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+    <div class="min-h-screen flex items-center justify-center p-3 sm:p-4">
         <div
-            class="login-card rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 w-full max-w-md"
+            class="login-card rounded-2xl p-6 sm:p-8 w-full max-w-md"
         >
             <!-- Header -->
-            <div class="text-center mb-6 sm:mb-8">
-                <div
-                    class="floating-icon text-4xl sm:text-5xl md:text-6xl mb-3 sm:mb-4"
-                    >🧁</div
-                >
-                <h1 class="text-2xl sm:text-3xl font-bold text-pink-600 mb-2">
+            <div class="text-center mb-6 sm:mb-7">
+                <div class="login-emblem">
+                    <i class="fas fa-birthday-cake"></i>
+                </div>
+                <h1 class="font-brand text-2xl sm:text-3xl font-bold mb-1" style="color: #9F1239;">
                     Confeitaria Lourdes
                 </h1>
-                <p class="text-sm sm:text-base text-gray-600">
+                <p class="text-sm text-gray-500">
                     Sistema de Gerenciamento
                 </p>
             </div>
 
             <!-- Formulário de Login -->
-            <form id="loginForm" class="space-y-4 sm:space-y-6">
+            <form id="loginForm" class="space-y-4 sm:space-y-5">
                 <div>
                     <label
                         for="usuario"
-                        class="block text-sm font-medium text-gray-700 mb-2"
+                        class="block text-sm font-medium text-gray-700 mb-1.5"
                     >
                         <i class="fas fa-user mr-2 text-pink-500"></i>Usuário
                     </label>
                     <input
                         type="text"
                         id="usuario"
-                        class="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition-colors"
+                        class="lourdes-input w-full px-3.5 py-2.5 text-base transition-colors"
                         placeholder="Digite seu usuário"
                         required
                     />
@@ -135,7 +113,7 @@
                 <div>
                     <label
                         for="senha"
-                        class="block text-sm font-medium text-gray-700 mb-2"
+                        class="block text-sm font-medium text-gray-700 mb-1.5"
                     >
                         <i class="fas fa-lock mr-2 text-pink-500"></i>Senha
                     </label>
@@ -143,7 +121,7 @@
                         <input
                             type="password"
                             id="senha"
-                            class="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500 transition-colors pr-12"
+                            class="lourdes-input w-full px-3.5 py-2.5 text-base transition-colors pr-12"
                             placeholder="Digite sua senha"
                             required
                         />
@@ -177,7 +155,7 @@
 
                 <button
                     type="submit"
-                    class="w-full bg-pink-600 text-white py-2.5 sm:py-3 px-4 rounded-lg hover:bg-pink-700 focus:ring-2 focus:ring-pink-500 focus:ring-offset-2 transition-colors font-medium text-base"
+                    class="btn-brand w-full py-3 px-4 font-semibold text-base"
                 >
                     <i class="fas fa-sign-in-alt mr-2"></i>Entrar
                 </button>

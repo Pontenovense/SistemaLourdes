@@ -515,6 +515,14 @@
         display: block !important;
     }
     
+    /* Impressão em 1 folha: ocultar sidebar, topbar e backdrop */
+    .app-sidebar,
+    .mobile-topbar,
+    .sidebar-backdrop {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
     .notification-container {
         display: none !important;
     }
@@ -620,7 +628,7 @@
     z-index: 9999;
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
+    transition: opacity 0.15s ease, visibility 0.15s ease;
 }
 
 .confirmation-modal.show {
@@ -634,11 +642,11 @@
     padding: 2rem;
     max-width: 400px;
     width: 90%;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-    transform: scale(0.8) translateY(20px);
-    transition: all 0.3s ease;
+    box-shadow: 0 20px 40px rgba(35, 24, 21, 0.15);
+    transform: scale(0.95) translateY(10px);
+    transition: transform 0.15s ease;
     text-align: center;
-    border: 2px solid #f3e8ff;
+    border: 1px solid #E8DFD8;
 }
 
 .confirmation-modal.show .confirmation-modal-content {
@@ -649,7 +657,7 @@
     width: 80px;
     height: 80px;
     margin: 0 auto 1.5rem;
-    background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%);
+    background: linear-gradient(135deg, #F5EBE0 0%, #FDF2F4 100%);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1085,47 +1093,668 @@ table {
 }
 
 /* ============================================
-   DARK MODE - SistemaLourdes
+   DESIGN SYSTEM OPÇÃO 1 — CONFEITARIA LOURDES
+   Porcelana #FAF7F5 | Framboesa #9F1239 | Baunilha #F5EBE0 | Cacau #231815
+   ============================================ */
+
+:root {
+  --lourdes-canvas: #FAF7F5;
+  --lourdes-sidebar: #FFFDFB;
+  --lourdes-surface: #FFFFFF;
+  --lourdes-subtle: #F5EBE0;
+  --lourdes-border: #E8DFD8;
+  --lourdes-border-strong: #D6C7BC;
+  --lourdes-brand: #9F1239;
+  --lourdes-brand-hover: #881337;
+  --lourdes-brand-soft: #FDF2F4;
+  --lourdes-text: #231815;
+  --lourdes-text-secondary: #5C4D47;
+  --lourdes-text-muted: #84746D;
+
+  --dm-bg-primary: #FAF7F5;
+  --dm-bg-secondary: #FFFDFB;
+  --dm-bg-tertiary: #F5EBE0;
+  --dm-bg-elevated: #E8DFD8;
+  --dm-text-primary: #231815;
+  --dm-text-secondary: #5C4D47;
+  --dm-text-muted: #84746D;
+  --dm-border-color: #E8DFD8;
+  --dm-accent: #9F1239;
+  --dm-accent-strong: #9F1239;
+  --dm-accent-light: #F5EBE0;
+  --dm-accent-border: #E8DFD8;
+  --dm-card-bg: #FFFFFF;
+  --dm-input-bg: #FFFFFF;
+  --dm-input-border: #D6C7BC;
+  --dm-success: #15803D;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--lourdes-canvas);
+  color: var(--lourdes-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-brand {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* App Shell & Sidebar */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--lourdes-canvas);
+}
+
+.app-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background-color: var(--lourdes-sidebar);
+  border-right: 1px solid var(--lourdes-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1rem;
+  z-index: 60;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: width 0.2s ease, padding 0.2s ease;
+}
+
+.sidebar-collapse-btn {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--lourdes-border);
+  background-color: var(--lourdes-surface);
+  color: var(--lourdes-text-secondary);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+}
+
+.sidebar-collapse-btn i {
+  transition: transform 0.2s ease;
+}
+
+@media (min-width: 1024px) {
+  .app-sidebar.collapsed {
+    width: 78px;
+    padding: 1.25rem 0.65rem;
+  }
+
+  .app-sidebar.collapsed .sidebar-brand {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.25rem 0 1rem;
+    gap: 0.6rem;
+  }
+
+  .app-sidebar.collapsed .sidebar-brand-text {
+    display: none;
+  }
+
+  .app-sidebar.collapsed .sidebar-collapse-btn {
+    margin-left: 0;
+  }
+
+  .app-sidebar.collapsed .sidebar-collapse-btn i {
+    transform: rotate(180deg);
+  }
+
+  .app-sidebar.collapsed .sidebar-nav .tab-btn,
+  .app-sidebar.collapsed .sidebar-nav .sidebar-action-btn,
+  .app-sidebar.collapsed .sidebar-nav-disabled,
+  .app-sidebar.collapsed .sidebar-logout-btn {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+    gap: 0;
+  }
+
+  .app-sidebar.collapsed .sidebar-nav span,
+  .app-sidebar.collapsed .sidebar-section-label,
+  .app-sidebar.collapsed .badge-dev,
+  .app-sidebar.collapsed .sidebar-user-info,
+  .app-sidebar.collapsed .sidebar-logout-btn span,
+  .app-sidebar.collapsed #undoIndicator span {
+    display: none;
+  }
+
+  .app-sidebar.collapsed #undoIndicator i {
+    margin-right: 0 !important;
+  }
+
+  .app-sidebar.collapsed .sidebar-nav .tab-btn.bg-pink-50::after,
+  .app-sidebar.collapsed .sidebar-nav .tab-btn.active::after {
+    display: none;
+  }
+
+  .app-sidebar.collapsed .sidebar-user-card {
+    justify-content: center;
+    padding: 0.45rem;
+  }
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 1.75rem 2rem;
+}
+
+.mobile-topbar {
+  display: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--lourdes-border);
+  margin-bottom: 1rem;
+}
+
+.sidebar-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  border: 1px solid var(--lourdes-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.sidebar-nav .tab-btn,
+.sidebar-nav .sidebar-action-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.875rem;
+  border-radius: 10px;
+  font-size: 0.925rem;
+  font-weight: 500;
+  color: var(--lourdes-text-secondary);
+  background-color: transparent;
+  border: none !important;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-nav .tab-btn i,
+.sidebar-nav .sidebar-action-btn i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.sidebar-nav .tab-btn:hover,
+.sidebar-nav .sidebar-action-btn:hover {
+  background-color: #F8F2EC;
+  color: var(--lourdes-text);
+}
+
+/* Compatível com as classes adicionadas por script.js no tab-btn ativo */
+.sidebar-nav .tab-btn.bg-pink-50,
+.sidebar-nav .tab-btn.active {
+  background-color: var(--lourdes-subtle) !important;
+  color: var(--lourdes-brand) !important;
+  font-weight: 600;
+}
+
+.sidebar-nav .tab-btn.bg-pink-50 i,
+.sidebar-nav .tab-btn.active i {
+  color: var(--lourdes-brand) !important;
+  opacity: 1;
+}
+
+.sidebar-nav .tab-btn.bg-pink-50::after,
+.sidebar-nav .tab-btn.active::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--lourdes-brand);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background-color: var(--lourdes-border);
+  margin: 0.75rem 0.5rem;
+}
+
+.sidebar-section-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lourdes-text-muted);
+  padding: 0 0.75rem 0.25rem;
+}
+
+.sidebar-nav-disabled {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.65rem 0.875rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--lourdes-text-muted);
+  background-color: transparent;
+  border: 1px dashed transparent;
+  text-align: left;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.sidebar-nav-disabled i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.badge-dev {
+  margin-left: auto;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.1;
+  padding: 0.2rem 0.45rem;
+  border-radius: 9999px;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-text-muted);
+  border: 1px solid var(--lourdes-border);
+  white-space: nowrap;
+}
+
+.sidebar-footer {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--lourdes-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.sidebar-user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  background-color: var(--lourdes-canvas);
+  border: 1px solid var(--lourdes-border);
+}
+
+.sidebar-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  border: 1px solid var(--lourdes-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.sidebar-logout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.875rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--lourdes-text-secondary);
+  background-color: var(--lourdes-surface);
+  border: 1px solid var(--lourdes-border);
+  transition: all 0.15s ease;
+}
+
+.sidebar-logout-btn:hover {
+  background-color: #FEF2F2;
+  color: #B91C1C;
+  border-color: #FECACA;
+}
+
+/* Superfícies & Controles */
+.lourdes-card {
+  background-color: var(--lourdes-surface);
+  border: 1px solid var(--lourdes-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(35, 24, 21, 0.04);
+}
+
+.lourdes-subcard {
+  background-color: var(--lourdes-canvas);
+  border: 1px solid var(--lourdes-border);
+  border-radius: 12px;
+}
+
+.lourdes-input {
+  border: 1px solid var(--lourdes-border-strong) !important;
+  border-radius: 10px !important;
+  background-color: var(--lourdes-surface);
+  color: var(--lourdes-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lourdes-input:focus {
+  border-color: var(--lourdes-brand) !important;
+  box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.12) !important;
+  outline: none !important;
+}
+
+.btn-brand {
+  background-color: var(--lourdes-brand) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-brand:hover:not(:disabled) {
+  background-color: var(--lourdes-brand-hover) !important;
+}
+
+.btn-outline-warm {
+  background-color: var(--lourdes-surface);
+  color: var(--lourdes-text);
+  border: 1px solid var(--lourdes-border-strong);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-outline-warm:hover:not(:disabled) {
+  background-color: var(--lourdes-canvas);
+  border-color: var(--lourdes-text-muted);
+}
+
+/* Refino da paleta em elementos gerados dinamicamente por script.js */
+.text-pink-700,
+.text-pink-600 {
+  color: var(--lourdes-brand);
+}
+
+.bg-pink-600 {
+  background-color: var(--lourdes-brand);
+}
+
+.hover\:bg-pink-700:hover {
+  background-color: var(--lourdes-brand-hover);
+}
+
+.bg-pink-50 {
+  background-color: var(--lourdes-subtle);
+}
+
+.kit-option input[type="radio"]:checked + .kit-card {
+  border-color: var(--lourdes-brand) !important;
+  background: linear-gradient(135deg, #FDF2F4 0%, #F5EBE0 100%) !important;
+  box-shadow: 0 4px 12px rgba(159, 18, 57, 0.14) !important;
+}
+
+.kit-option input[type="radio"]:checked + .kit-card .text-pink-700,
+.kit-option input[type="radio"]:checked + .kit-card .text-pink-600 {
+  color: var(--lourdes-brand) !important;
+}
+
+/* Toggle Dark Mode na Sidebar vs Login */
+#toggleDarkMode.sidebar-theme-btn {
+  position: static;
+  width: 36px;
+  height: 36px;
+  min-height: 36px !important;
+  border-radius: 10px;
+  border: 1px solid var(--lourdes-border);
+  background-color: var(--lourdes-surface);
+  color: var(--lourdes-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
+#toggleDarkMode.sidebar-theme-btn:hover {
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  transform: none;
+}
+
+/* Drawer Mobile (< 1024px) */
+@media (max-width: 1023px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--lourdes-sidebar);
+    border-bottom: 1px solid var(--lourdes-border);
+    padding: 0.75rem 1rem;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 272px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 20px 40px rgba(35, 24, 21, 0.18);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(35, 24, 21, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 50;
+  }
+
+  .app-main {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-nav .tab-btn.bg-pink-50,
+  .sidebar-nav .tab-btn.active {
+    padding: 0.7rem 0.875rem !important;
+  }
+
+  #togglePrintMode,
+  #toggleCopyMode {
+    padding: 0.45rem 0.75rem !important;
+    min-height: 36px !important;
+  }
+
+  .lourdes-card {
+    padding: 1rem !important;
+  }
+}
+
+/* Aba Produção do Dia */
+.producao-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-text-secondary);
+  border: 1px solid var(--lourdes-border);
+}
+
+.producao-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--lourdes-text-muted);
+  flex-shrink: 0;
+}
+
+.producao-status-pill.ativa {
+  background-color: #ECFDF5;
+  color: #166534;
+  border-color: #BBF7D0;
+}
+
+.producao-status-pill.ativa .producao-status-dot {
+  background-color: #16A34A;
+}
+
+.producao-kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  border: 1px solid var(--lourdes-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.producao-empty-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  border: 1px solid var(--lourdes-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.producao-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--lourdes-border);
+}
+
+.producao-list-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.producao-qty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background-color: var(--lourdes-subtle);
+  color: var(--lourdes-brand);
+  border: 1px solid var(--lourdes-border);
+  white-space: nowrap;
+}
+
+/* ============================================
+   DARK MODE - SistemaLourdes (Tons Cacau/Ganache Quentes)
    Importante: NÃO afeta o preview da comanda (#previewNotinha, .kitchen-receipt)
    ============================================ */
 
-/* CSS Variables */
-:root {
-  --dm-bg-primary: #ffffff;
-  --dm-bg-secondary: #f9fafb;
-  --dm-bg-tertiary: #f3f4f6;
-  --dm-bg-elevated: #e5e7eb;
-  --dm-text-primary: #111827;
-  --dm-text-secondary: #374151;
-  --dm-text-muted: #6b7280;
-  --dm-border-color: #e5e7eb;
-  --dm-accent: #db2777;
-  --dm-accent-strong: #db2777;
-  --dm-accent-light: #fdf2f8;
-  --dm-accent-border: #fbcfe8;
-  --dm-card-bg: #ffffff;
-  --dm-input-bg: #ffffff;
-  --dm-input-border: #d1d5db;
-  --dm-success: #16a34a;
-}
-
 body.dark-mode {
   color-scheme: dark;
-  --dm-bg-primary: #0f172a;
-  --dm-bg-secondary: #162032;
-  --dm-bg-tertiary: #293548;
-  --dm-bg-elevated: #334155;
-  --dm-text-primary: #f8fafc;
-  --dm-text-secondary: #e2e8f0;
-  --dm-text-muted: #94a3b8;
-  --dm-border-color: #334155;
-  --dm-accent: #f472b6;
-  --dm-accent-strong: #ec4899;
-  --dm-accent-light: rgba(236, 72, 153, 0.14);
-  --dm-accent-border: rgba(244, 114, 182, 0.35);
-  --dm-card-bg: #1e293b;
-  --dm-input-bg: #0f172a;
-  --dm-input-border: #475569;
+  --lourdes-canvas: #161214;
+  --lourdes-sidebar: #1D171A;
+  --lourdes-surface: #211B1E;
+  --lourdes-subtle: #2E2428;
+  --lourdes-border: #382C31;
+  --lourdes-border-strong: #4A3B42;
+  --lourdes-brand: #FB7185;
+  --lourdes-brand-hover: #F43F5E;
+  --lourdes-brand-soft: rgba(244, 63, 94, 0.14);
+  --lourdes-text: #FAF5F2;
+  --lourdes-text-secondary: #E6DDD8;
+  --lourdes-text-muted: #A89A9F;
+
+  --dm-bg-primary: #161214;
+  --dm-bg-secondary: #1D171A;
+  --dm-bg-tertiary: #2E2428;
+  --dm-bg-elevated: #3B2F34;
+  --dm-text-primary: #FAF5F2;
+  --dm-text-secondary: #E6DDD8;
+  --dm-text-muted: #A89A9F;
+  --dm-border-color: #382C31;
+  --dm-accent: #FB7185;
+  --dm-accent-strong: #F43F5E;
+  --dm-accent-light: rgba(244, 63, 94, 0.15);
+  --dm-accent-border: rgba(251, 113, 133, 0.35);
+  --dm-card-bg: #211B1E;
+  --dm-input-bg: #161214;
+  --dm-input-border: #4A3B42;
   --dm-success: #4ade80;
 }
 
@@ -1135,11 +1764,155 @@ body.dark-mode {
   color: var(--dm-text-primary) !important;
 }
 
+body.dark-mode .app-shell {
+  background-color: var(--lourdes-canvas) !important;
+}
+
+body.dark-mode .app-sidebar,
+body.dark-mode .mobile-topbar {
+  background-color: var(--lourdes-sidebar) !important;
+  border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .lourdes-card {
+  background-color: var(--lourdes-surface) !important;
+  border-color: var(--lourdes-border) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32) !important;
+}
+
+body.dark-mode .lourdes-subcard,
+body.dark-mode .sidebar-user-card {
+  background-color: var(--lourdes-canvas) !important;
+  border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .sidebar-brand,
+body.dark-mode .sidebar-footer,
+body.dark-mode .sidebar-divider {
+  border-color: var(--lourdes-border) !important;
+  background-color: transparent;
+}
+
+body.dark-mode .sidebar-divider {
+  background-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .sidebar-brand-icon,
+body.dark-mode .sidebar-user-avatar {
+  background-color: var(--lourdes-subtle) !important;
+  border-color: var(--lourdes-border) !important;
+  color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .sidebar-nav .tab-btn,
+body.dark-mode .sidebar-nav .sidebar-action-btn {
+  color: var(--lourdes-text-secondary) !important;
+}
+
+body.dark-mode .sidebar-nav .tab-btn:hover,
+body.dark-mode .sidebar-nav .sidebar-action-btn:hover {
+  background-color: var(--lourdes-subtle) !important;
+  color: var(--lourdes-text) !important;
+}
+
+body.dark-mode .sidebar-nav .tab-btn.bg-pink-50,
+body.dark-mode .sidebar-nav .tab-btn.active {
+  background-color: var(--lourdes-brand-soft) !important;
+  color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .sidebar-nav .tab-btn.bg-pink-50::after,
+body.dark-mode .sidebar-nav .tab-btn.active::after {
+  background-color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .sidebar-nav-disabled {
+  color: var(--lourdes-text-muted) !important;
+}
+
+body.dark-mode .badge-dev {
+  background-color: var(--lourdes-subtle) !important;
+  color: var(--lourdes-text-muted) !important;
+  border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .sidebar-logout-btn {
+  background-color: var(--lourdes-canvas) !important;
+  color: var(--lourdes-text-secondary) !important;
+  border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .sidebar-logout-btn:hover {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  color: #FCA5A5 !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+}
+
+body.dark-mode .btn-brand {
+  background-color: #E11D48 !important;
+  color: #FFFFFF !important;
+}
+
+body.dark-mode .btn-brand:hover:not(:disabled) {
+  background-color: #BE123C !important;
+}
+
+body.dark-mode .btn-outline-warm {
+  background-color: var(--lourdes-canvas) !important;
+  color: var(--lourdes-text) !important;
+  border-color: var(--lourdes-border-strong) !important;
+}
+
+body.dark-mode .btn-outline-warm:hover:not(:disabled) {
+  background-color: var(--lourdes-subtle) !important;
+}
+
+body.dark-mode #toggleDarkMode.sidebar-theme-btn {
+  background-color: var(--lourdes-surface) !important;
+  border-color: var(--lourdes-border-strong) !important;
+  color: var(--lourdes-text) !important;
+}
+
+body.dark-mode .sidebar-collapse-btn {
+  background-color: var(--lourdes-surface) !important;
+  border-color: var(--lourdes-border-strong) !important;
+  color: var(--lourdes-text-secondary) !important;
+}
+
+body.dark-mode .sidebar-collapse-btn:hover {
+  background-color: var(--lourdes-subtle) !important;
+  color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .producao-status-pill {
+  background-color: var(--lourdes-subtle) !important;
+  color: var(--lourdes-text-secondary) !important;
+  border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .producao-status-pill.ativa {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  color: #4ade80 !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+body.dark-mode .producao-kpi-icon,
+body.dark-mode .producao-empty-icon,
+body.dark-mode .producao-qty-badge {
+  background-color: var(--lourdes-subtle) !important;
+  border-color: var(--lourdes-border) !important;
+  color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .producao-list-row {
+  border-color: var(--lourdes-border) !important;
+}
+
 body.dark-mode.bg-gray-50 {
   background-color: var(--dm-bg-primary) !important;
 }
 
-/* Toggle Button */
+/* Toggle Button (Login e fallback fixo) */
 #toggleDarkMode {
   position: fixed;
   top: 1rem;
@@ -1148,15 +1921,15 @@ body.dark-mode.bg-gray-50 {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 2px solid var(--dm-border-color);
+  border: 1px solid var(--lourdes-border);
   background-color: var(--dm-card-bg);
-  color: #475569;
+  color: var(--lourdes-text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 10px rgba(35, 24, 21, 0.1);
 }
 
 #toggleDarkMode:hover {
@@ -1164,7 +1937,7 @@ body.dark-mode.bg-gray-50 {
 }
 
 #toggleDarkMode .fa-moon {
-  color: #475569;
+  color: var(--lourdes-text-secondary);
 }
 
 #toggleDarkMode .fa-sun {
@@ -1184,13 +1957,13 @@ body.dark-mode #toggleDarkMode .fa-sun {
 
 /* Tela de Login (index.html) */
 body.dark-mode.login-bg {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b2e 50%, #2a1529 100%) !important;
+  background: linear-gradient(135deg, #161214 0%, #1F181B 50%, #26161C 100%) !important;
 }
 
 body.dark-mode .login-card {
-  background: rgba(30, 41, 59, 0.92) !important;
-  border: 1px solid rgba(71, 85, 105, 0.6) !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+  background: rgba(33, 27, 30, 0.96) !important;
+  border: 1px solid var(--lourdes-border) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55) !important;
 }
 
 body.dark-mode #toggleSenha {
@@ -1608,14 +2381,16 @@ body.dark-mode #produtosPedidoLista > p {
    MODAIS
    ============================================ */
 body.dark-mode .confirmation-modal {
-  background-color: rgba(2, 6, 23, 0.78) !important;
+  background-color: rgba(12, 9, 11, 0.82) !important;
 }
 
-body.dark-mode .confirmation-modal-content {
-  background-color: var(--dm-card-bg) !important;
+body.dark-mode .confirmation-modal-content,
+body.dark-mode #modalDetalhes .confirmation-modal-content {
+  background: #211B1E !important;
+  background-color: #211B1E !important;
   color: var(--dm-text-primary) !important;
   border: 1px solid var(--dm-border-color) !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65) !important;
 }
 
 body.dark-mode .confirmation-modal-icon {
