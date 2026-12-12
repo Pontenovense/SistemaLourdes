@@ -440,9 +440,9 @@
 
                 <!-- Seção Pedidos -->
                 <div id="contentPedidos" class="tab-content">
-                    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_395px] gap-6 items-start">
-                        <!-- Coluna Principal (Esquerda): Novo Pedido + Pedidos Realizados -->
-                        <div class="space-y-6 min-w-0">
+                    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_395px] gap-6 items-start mb-6">
+                        <!-- Coluna Esquerda: Novo Pedido -->
+                        <div class="min-w-0">
                             <!-- Formulário de Pedido -->
                             <div class="lourdes-card p-5 sm:p-6">
                                 <div class="mb-4">
@@ -552,57 +552,10 @@
                                     </div>
                                 </form>
                             </div>
-
-                            <!-- Lista de Pedidos -->
-                            <div class="lourdes-card p-5 sm:p-6">
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                                    <div>
-                                        <h2 class="text-xl font-bold tracking-tight">Pedidos Realizados</h2>
-                                        <p class="text-xs text-gray-500">Gestão e consulta dos pedidos registrados</p>
-                                    </div>
-                                    <div class="relative w-full sm:w-72">
-                                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
-                                            <i class="fas fa-search"></i>
-                                        </span>
-                                        <input
-                                            type="text"
-                                            id="pesquisaPedidos"
-                                            placeholder="Pesquisar por cliente, item, status..."
-                                            class="lourdes-input block w-full pl-9 pr-8 py-2 text-sm shadow-sm"
-                                        >
-                                        <button
-                                            type="button"
-                                            id="limparPesquisaPedidos"
-                                            class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
-                                            title="Limpar pesquisa"
-                                        >
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="overflow-x-auto">
-                                    <table class="min-w-full divide-y divide-gray-200">
-                                        <thead class="bg-gray-50">
-                                            <tr>
-                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
-                                                <th class="hidden sm:table-cell px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horário</th>
-                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
-                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                                <th class="px-3 sm:px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody id="listaPedidos" class="bg-white divide-y divide-gray-200">
-                                            <!-- Pedidos serão adicionados aqui via JavaScript -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
                         </div>
 
-                        <!-- Coluna Direita Sticky: Prévia da Comanda (estilo original preservado) -->
-                        <div class="xl:sticky xl:top-6">
+                        <!-- Coluna Direita: Prévia da Comanda (rolagem normal, estilo original preservado) -->
+                        <div>
                             <div class="lourdes-card p-5">
                                 <h2 class="text-lg font-semibold mb-3 text-center no-print">Pré-visualização da Comanda</h2>
 
@@ -682,6 +635,53 @@
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Pedidos (100% da largura) -->
+                    <div class="lourdes-card p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                            <div>
+                                <h2 class="text-xl font-bold tracking-tight">Pedidos Realizados</h2>
+                                <p class="text-xs text-gray-500">Gestão e consulta dos pedidos registrados</p>
+                            </div>
+                            <div class="relative w-full sm:w-72">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 pointer-events-none">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input
+                                    type="text"
+                                    id="pesquisaPedidos"
+                                    placeholder="Pesquisar por cliente, item, status..."
+                                    class="lourdes-input block w-full pl-9 pr-8 py-2 text-sm shadow-sm"
+                                >
+                                <button
+                                    type="button"
+                                    id="limparPesquisaPedidos"
+                                    class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-gray-400 hover:text-gray-600"
+                                    title="Limpar pesquisa"
+                                >
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full sm:table-fixed divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="sm:w-[18%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+                                        <th class="hidden sm:table-cell sm:w-[16%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Horário</th>
+                                        <th class="sm:w-[29%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descrição</th>
+                                        <th class="sm:w-[11%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                        <th class="sm:w-[13%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="sm:w-[13%] px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="listaPedidos" class="bg-white divide-y divide-gray-200">
+                                    <!-- Pedidos serão adicionados aqui via JavaScript -->
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

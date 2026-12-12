@@ -1016,31 +1016,40 @@ function atualizarListaPedidos() {
         return;
     }
 
-    tbody.innerHTML = pedidosFiltrados.map(pedido => `
+    const pedidosOrdenados = [...pedidosFiltrados].sort((a, b) => {
+        const timeA = a.dataCriacao ? new Date(a.dataCriacao).getTime() : 0;
+        const timeB = b.dataCriacao ? new Date(b.dataCriacao).getTime() : 0;
+        if (!isNaN(timeA) && !isNaN(timeB) && timeB !== timeA) {
+            return timeB - timeA;
+        }
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+    });
+
+    tbody.innerHTML = pedidosOrdenados.map(pedido => `
         <tr>
-            <td class="px-6 py-4 whitespace-nowrap font-medium">${pedido.cliente}</td>
-            <td class="px-6 py-4 whitespace-nowrap">${formatarDataHora(pedido.horario)}</td>
-            <td class="px-6 py-4">
-                <div class="max-w-xs">
-                    <p class="text-sm text-gray-900 truncate">${pedido.descricao}</p>
-                    ${pedido.observacoes ? `<p class="text-xs text-yellow-600 mt-1">⚠️ ${pedido.observacoes}</p>` : ''}
+            <td class="px-3 py-3 font-medium truncate" title="${escaparHtml(pedido.cliente)}">${pedido.cliente}</td>
+            <td class="hidden sm:table-cell px-3 py-3 whitespace-nowrap text-sm">${formatarDataHora(pedido.horario)}</td>
+            <td class="px-3 py-3">
+                <div class="w-full min-w-0">
+                    <p class="text-sm text-gray-900 truncate" title="${escaparHtml(pedido.descricao)}">${pedido.descricao}</p>
+                    ${pedido.observacoes ? `<p class="text-xs text-yellow-600 mt-1 truncate">⚠️ ${pedido.observacoes}</p>` : ''}
                 </div>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap font-semibold">${formatarMoeda(pedido.valor)}</td>
-            <td class="px-6 py-4 whitespace-nowrap">
+            <td class="px-3 py-3 whitespace-nowrap font-semibold tabular-nums text-sm">${formatarMoeda(pedido.valor)}</td>
+            <td class="px-3 py-3 whitespace-nowrap">
                 <button onclick="alternarStatusPagamento(${pedido.id})" class="${pedido.pago ? 'status-pago' : 'status-pendente'}" title="${pedido.pago ? 'Pedido Pago - Clique para marcar como pendente' : 'Pedido Pendente - Clique para marcar como pago'}">
                     <i class="fas ${pedido.pago ? 'fa-check-circle' : 'fa-clock'}"></i>
                     ${pedido.pago ? 'PAGO' : 'PENDENTE'}
                 </button>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-                <button onclick="visualizarComanda(${pedido.id})" class="text-blue-600 hover:text-blue-900 mr-2" title="Visualizar Comanda">
+            <td class="px-3 py-3 whitespace-nowrap">
+                <button onclick="visualizarComanda(${pedido.id})" class="text-blue-600 hover:text-blue-900 mr-1.5" title="Visualizar Comanda">
                     <i class="fas fa-eye"></i>
                 </button>
-                <button onclick="imprimirComandaPedido(${pedido.id})" class="text-green-600 hover:text-green-900 mr-2" title="Imprimir Comanda">
+                <button onclick="imprimirComandaPedido(${pedido.id})" class="text-green-600 hover:text-green-900 mr-1.5" title="Imprimir Comanda">
                     <i class="fas fa-print"></i>
                 </button>
-                <button onclick="copiarComandaPedidoImagem(${pedido.id})" class="text-purple-600 hover:text-purple-900 mr-2" title="Copiar Imagem">
+                <button onclick="copiarComandaPedidoImagem(${pedido.id})" class="text-purple-600 hover:text-purple-900 mr-1.5" title="Copiar Imagem">
                     <i class="fas fa-copy"></i>
                 </button>
                 <button onclick="cancelarPedido(${pedido.id})" class="text-red-600 hover:text-red-900" title="Cancelar Pedido">
