@@ -111,6 +111,8 @@ let produtosCalculadora = [];
 let produtosPedido = [];
 let filtroCategoria = 'todos';
 let valorPedidoEditadoManualmente = false;
+let pedidoVisualizadoId = null;
+let termoPesquisaPedidos = '';
 
 // Sistema de Undo (CTRL+Z)
 let undoStack = [];
@@ -797,6 +799,28 @@ function calcularTotalItemPedidoDiversos() {
     });
 
 
+    // Pesquisa em Pedidos Realizados
+    const inputPesquisaPedidos = document.getElementById('pesquisaPedidos');
+    const btnLimparPesquisaPedidos = document.getElementById('limparPesquisaPedidos');
+    if (inputPesquisaPedidos) {
+        inputPesquisaPedidos.addEventListener('input', function() {
+            termoPesquisaPedidos = this.value;
+            if (btnLimparPesquisaPedidos) {
+                btnLimparPesquisaPedidos.classList.toggle('hidden', !this.value);
+            }
+            atualizarListaPedidos();
+        });
+    }
+    if (btnLimparPesquisaPedidos && inputPesquisaPedidos) {
+        btnLimparPesquisaPedidos.addEventListener('click', function() {
+            inputPesquisaPedidos.value = '';
+            termoPesquisaPedidos = '';
+            this.classList.add('hidden');
+            atualizarListaPedidos();
+            inputPesquisaPedidos.focus();
+        });
+    }
+
     // Inicialização
     carregarEstadoContabilidade();
     atualizarListaProdutos();
@@ -850,6 +874,7 @@ function calcularTotal() {
 }
 
 function atualizarPreview() {
+    pedidoVisualizadoId = null;
     // Nome do cliente em maiúsculo
     const nomeCliente = document.getElementById('clientePedido').value || '-';
     document.getElementById('previewCliente').textContent = nomeCliente.toUpperCase();
@@ -949,9 +974,45 @@ function atualizarSelectProdutos() {
     atualizarSelectProdutosPedido();
 }
 
+function normalizarTextoPesquisa(texto) {
+    return String(texto || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
 function atualizarListaPedidos() {
     const tbody = document.getElementById('listaPedidos');
-    tbody.innerHTML = pedidos.map(pedido => `
+    const termo = normalizarTextoPesquisa(termoPesquisaPedidos.trim());
+
+    const pedidosFiltrados = termo
+        ? pedidos.filter(pedido => {
+            const status = pedido.pago ? 'pago' : 'pendente';
+            const horarioFormatado = formatarDataHora(pedido.horario);
+            const campos = [
+                pedido.cliente,
+                pedido.descricao,
+                pedido.observacoes,
+                horarioFormatado,
+                status,
+                String(pedido.numero || '')
+            ];
+            return campos.some(campo => normalizarTextoPesquisa(campo).includes(termo));
+        })
+        : pedidos;
+
+    if (pedidosFiltrados.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">
+                    ${termo ? 'Nenhum pedido encontrado para a pesquisa informada.' : 'Nenhum pedido registrado ainda.'}
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = pedidosFiltrados.map(pedido => `
         <tr>
             <td class="px-6 py-4 whitespace-nowrap font-medium">${pedido.cliente}</td>
             <td class="px-6 py-4 whitespace-nowrap">${formatarDataHora(pedido.horario)}</td>
@@ -1056,7 +1117,9 @@ function excluirProduto(id) {
 function visualizarComanda(id) {
     const pedido = pedidos.find(p => p.id === id);
     if (pedido) {
-        // Preenche a pré-visualização
+        pedidoVisualizadoId = id;
+
+        // Preenche a pré-visualização exatamente como a comanda real
         document.getElementById('previewCliente').textContent = (pedido.cliente || '-').toUpperCase();
         document.getElementById('previewHorario').textContent = formatarDataHora(pedido.horario);
         const valorFormatado = formatarMoeda(pedido.valor);
@@ -1070,9 +1133,13 @@ function visualizarComanda(id) {
         }
 
         const previewItens = document.getElementById('previewItens');
-        previewItens.innerHTML = pedido.descricao.split('\n').map(linha =>
-            linha.trim() ? `<p class="mb-1">• ${linha.trim()}</p>` : ''
-        ).join('');
+        if (Array.isArray(pedido.produtos) && pedido.produtos.length > 0) {
+            previewItens.innerHTML = renderizarItensComanda(pedido.produtos);
+        } else {
+            previewItens.innerHTML = pedido.descricao.split('\n').map(linha =>
+                linha.trim() ? `<p class="mb-1">• ${linha.trim()}</p>` : ''
+            ).join('');
+        }
 
         const previewObservacoes = document.getElementById('previewObservacoes');
         const previewObservacoesTexto = document.getElementById('previewObservacoesTexto');
@@ -1597,18 +1664,10 @@ function removerProdutoPedido(index) {
     showNotification('Produto Removido!', `${produto.nome} foi removido do pedido.`, 'warning');
 }
 
-function atualizarPreviewProdutos() {
-    const previewItens = document.getElementById('previewItens');
-    
-    if (produtosPedido.length === 0) {
-
-        previewItens.innerHTML = '<p class="text-gray-500 italic">Aguardando produtos do pedido...</p>';
-        return;
-    }
-
+function renderizarItensComanda(itens) {
     const isPrintMode = document.getElementById('previewNotinha').classList.contains('print-mode');
 
-    previewItens.innerHTML = produtosPedido.map(item => {
+    return itens.map(item => {
         // Se for um kit, usar descrição especial com quantidades específicas
         if (item.isKit) {
             const kit = kitsFestas[item.kitDetalhes.tamanho];
@@ -1680,6 +1739,25 @@ function atualizarPreviewProdutos() {
             <strong>${formatarMoeda(item.total)}</strong>
         </p>`;
     }).join('');
+}
+
+function atualizarPreviewProdutos() {
+    const previewItens = document.getElementById('previewItens');
+
+    if (produtosPedido.length === 0) {
+        if (pedidoVisualizadoId !== null) {
+            const pedido = pedidos.find(p => p.id === pedidoVisualizadoId);
+            if (pedido && Array.isArray(pedido.produtos) && pedido.produtos.length > 0) {
+                previewItens.innerHTML = renderizarItensComanda(pedido.produtos);
+                return;
+            }
+        }
+        previewItens.innerHTML = '<p class="text-gray-500 italic">Aguardando produtos do pedido...</p>';
+        return;
+    }
+
+    pedidoVisualizadoId = null;
+    previewItens.innerHTML = renderizarItensComanda(produtosPedido);
 }
 
 // Inicializar eventos dos Kits Festas
