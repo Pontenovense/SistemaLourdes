@@ -1057,10 +1057,17 @@ function visualizarComanda(id) {
     const pedido = pedidos.find(p => p.id === id);
     if (pedido) {
         // Preenche a pré-visualização
-        document.getElementById('previewCliente').textContent = pedido.cliente;
+        document.getElementById('previewCliente').textContent = (pedido.cliente || '-').toUpperCase();
         document.getElementById('previewHorario').textContent = formatarDataHora(pedido.horario);
-        document.getElementById('previewTotal').textContent = formatarMoeda(pedido.valor);
-        document.getElementById('previewNumero').textContent = String(pedido.numero).padStart(3, '0');
+        const valorFormatado = formatarMoeda(pedido.valor);
+        const previewTotal = document.getElementById('previewTotal');
+        previewTotal.textContent = pedido.pago ? `${valorFormatado} (PAGO)` : valorFormatado;
+        previewTotal.className = pedido.pago ? 'font-bold text-lg text-green-600' : 'font-bold text-lg';
+
+        const previewNumero = document.getElementById('previewNumero');
+        if (previewNumero) {
+            previewNumero.textContent = String(pedido.numero).padStart(3, '0');
+        }
 
         const previewItens = document.getElementById('previewItens');
         previewItens.innerHTML = pedido.descricao.split('\n').map(linha =>
@@ -1079,25 +1086,31 @@ function visualizarComanda(id) {
         // Atualizar seção de depósito (esconder se pedido estiver pago)
         const previewDeposito = document.getElementById('previewDeposito');
         const previewDepositoTexto = document.getElementById('previewDepositoTexto');
-        if (pedido.deposito && pedido.deposito > 0 && !pedido.pago) {
+        const hasSinal = Boolean(pedido.deposito && pedido.deposito > 0 && !pedido.pago);
+        if (hasSinal) {
             previewDepositoTexto.textContent = `DEPÓSITO: ${formatarMoeda(pedido.deposito)}`;
             previewDeposito.style.display = 'block';
         } else {
             previewDeposito.style.display = 'none';
         }
 
+        const labelValorPreview = document.getElementById('labelValorPreview');
+        if (labelValorPreview) {
+            labelValorPreview.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR:';
+        }
+        const labelValorPrint = document.getElementById('labelValorPrint');
+        if (labelValorPrint) {
+            labelValorPrint.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR TOTAL:';
+        }
+
         // Atualizar checkbox de pedido pago na visualização
         document.getElementById('pedidoPago').checked = pedido.pago || false;
 
-        // Atualizar preview para mostrar "PAGO" se necessário
-        if (pedido.pago) {
-            document.getElementById('previewTotal').textContent = 'PAGO';
-            document.getElementById('previewTotal').className = 'font-bold text-lg text-green-600';
-            const previewTotalPrint = document.getElementById('previewTotalPrint');
-            if (previewTotalPrint) {
-                previewTotalPrint.textContent = 'PAGO';
-                previewTotalPrint.className = 'valor-amount status-pago-texto';
-            }
+        // Atualizar preview de impressão
+        const previewTotalPrint = document.getElementById('previewTotalPrint');
+        if (previewTotalPrint) {
+            previewTotalPrint.textContent = pedido.pago ? 'PAGO' : valorFormatado;
+            previewTotalPrint.className = pedido.pago ? 'valor-amount status-pago-texto' : 'valor-amount';
         }
 
         // Abre a aba de pedidos e rola para a pré-visualização
@@ -1113,23 +1126,29 @@ function imprimirComanda() {
     if (!wasInPrintMode) {
         setComandaMode(true);
     }
-    
+
+    const restaurar = () => {
+        if (!wasInPrintMode) {
+            setComandaMode(false);
+        }
+    };
+
+    if (!wasInPrintMode && typeof window.addEventListener === 'function') {
+        window.addEventListener('afterprint', restaurar, { once: true });
+    }
+
     // Imprimir
     window.print();
-    
-    // Restaurar modo anterior após impressão
+
+    // Fallback para restaurar modo anterior após impressão
     if (!wasInPrintMode) {
-        setTimeout(() => {
-            setComandaMode(false);
-        }, 1000);
+        setTimeout(restaurar, 1000);
     }
 }
 
 function imprimirComandaPedido(id) {
     visualizarComanda(id);
-    setTimeout(() => {
-        window.print();
-    }, 500);
+    imprimirComanda();
 }
 
 function copiarComandaImagem() {

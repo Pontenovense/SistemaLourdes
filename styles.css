@@ -445,16 +445,39 @@
 }
 
 @media print {
-    * {
-        visibility: hidden;
+    html,
+    body,
+    body.dark-mode {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        background: white !important;
+        color: #000 !important;
+    }
+    body:not(.printing-relatorio) *:not(:has(.kitchen-receipt)):not(.kitchen-receipt):not(.kitchen-receipt *) {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    body:not(.printing-relatorio) *:has(.kitchen-receipt) {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        min-height: 0 !important;
+        height: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        visibility: visible !important;
     }
     .kitchen-receipt, .kitchen-receipt * {
-        visibility: visible;
+        visibility: visible !important;
     }
     .kitchen-receipt {
-        position: absolute;
-        left: 0;
-        top: 0;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
@@ -464,6 +487,7 @@
         background: white !important;
         font-size: 12px !important;
         font-weight: bold !important;
+        box-sizing: border-box !important;
     }
     .kitchen-receipt * {
         font-weight: bold !important;
@@ -491,13 +515,6 @@
         display: block !important;
     }
     
-    body,
-    body.dark-mode {
-        margin: 0;
-        padding: 0;
-        background: white !important;
-        color: #000 !important;
-    }
     .notification-container {
         display: none !important;
     }
