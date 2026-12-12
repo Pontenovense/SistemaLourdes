@@ -1292,6 +1292,46 @@ body {
   border-color: #FECACA;
 }
 
+/* Atalhos de teclado (F1, F2, F3) */
+.shortcut-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  background-color: var(--lourdes-canvas);
+  color: var(--lourdes-text-muted);
+  border: 1px solid var(--lourdes-border-strong);
+  box-shadow: 0 1px 0 var(--lourdes-border);
+  flex-shrink: 0;
+}
+
+.shortcut-kbd-brand {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.shortcut-kbd-danger {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+@media (max-width: 1023px) {
+  .shortcut-kbd {
+    display: none !important;
+  }
+}
+
 /* Superfícies & Controles */
 .lourdes-card {
   background-color: var(--lourdes-surface);
@@ -1713,6 +1753,20 @@ body.dark-mode .sidebar-collapse-btn {
 body.dark-mode .sidebar-collapse-btn:hover {
   background-color: var(--lourdes-subtle) !important;
   color: var(--lourdes-brand) !important;
+}
+
+body.dark-mode .shortcut-kbd {
+  background-color: var(--lourdes-canvas) !important;
+  color: var(--lourdes-text-muted) !important;
+  border-color: var(--lourdes-border-strong) !important;
+  box-shadow: none !important;
+}
+
+body.dark-mode .shortcut-kbd-brand,
+body.dark-mode .shortcut-kbd-danger {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
 body.dark-mode .producao-status-pill {

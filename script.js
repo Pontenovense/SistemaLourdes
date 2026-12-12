@@ -231,6 +231,41 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
+// Atalhos rápidos por teclas de função (F1 Imprimir, F2 Copiar, F3 Limpar) — funcionam mesmo com foco em campos de texto
+window.addEventListener('keydown', function(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (document.querySelector('#confirmationModal.show')) return;
+
+    const tecla = (e.key || '').toUpperCase();
+    if (tecla !== 'F1' && tecla !== 'F2' && tecla !== 'F3') return;
+
+    const emPedidos = Boolean(document.getElementById('contentPedidos')?.classList.contains('active'));
+    const emProducao = Boolean(document.getElementById('contentProducao')?.classList.contains('active'));
+
+    if (tecla === 'F1') {
+        if (emPedidos) {
+            e.preventDefault();
+            document.getElementById('btnImprimirComanda')?.click();
+        } else if (emProducao) {
+            e.preventDefault();
+            document.getElementById('btnImprimirRelatorio')?.click();
+        }
+    } else if (tecla === 'F2') {
+        if (emPedidos) {
+            e.preventDefault();
+            document.getElementById('btnCopiarComanda')?.click();
+        } else if (emProducao) {
+            e.preventDefault();
+            document.getElementById('btnCopiarRelatorio')?.click();
+        }
+    } else if (tecla === 'F3') {
+        if (emPedidos) {
+            e.preventDefault();
+            document.getElementById('limparPedido')?.click();
+        }
+    }
+}, true);
+
 // Variáveis de controle da contagem de produção
 let contagemAtiva = false;
 let inicioContagemTimestamp = null;

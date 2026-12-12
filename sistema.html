@@ -624,14 +624,17 @@
                                 </div>
 
                                 <div class="mt-4 space-y-2 no-print">
-                                    <button onclick="imprimirComanda()" class="btn-brand w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base">
+                                    <button id="btnImprimirComanda" onclick="imprimirComanda()" class="btn-brand w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base" title="Imprimir Comanda (F1)">
                                         <i class="fas fa-print mr-2"></i> Imprimir Comanda
+                                        <kbd class="shortcut-kbd shortcut-kbd-brand ml-2">F1</kbd>
                                     </button>
-                                    <button onclick="copiarComandaImagem()" class="btn-outline-warm w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base">
+                                    <button id="btnCopiarComanda" onclick="copiarComandaImagem()" class="btn-outline-warm w-full inline-flex items-center justify-center px-4 py-2.5 text-sm sm:text-base" title="Copiar Imagem (F2)">
                                         <i class="fas fa-copy mr-2"></i> Copiar Imagem
+                                        <kbd class="shortcut-kbd ml-2">F2</kbd>
                                     </button>
-                                    <button type="button" id="limparPedido" onclick="registrarELimpar()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-red-600 rounded-lg font-medium text-white hover:bg-red-700 text-sm">
+                                    <button type="button" id="limparPedido" onclick="registrarELimpar()" class="w-full inline-flex items-center justify-center px-4 py-2 bg-red-600 rounded-lg font-medium text-white hover:bg-red-700 text-sm" title="Limpar Tudo (F3)">
                                         <i class="fas fa-trash mr-2"></i> Limpar Tudo
+                                        <kbd class="shortcut-kbd shortcut-kbd-danger ml-2">F3</kbd>
                                     </button>
                                 </div>
                             </div>
@@ -723,14 +726,16 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button id="btnImprimirRelatorio" type="button" onclick="imprimirRelatorioProducao()" class="btn-brand inline-flex items-center justify-center px-4 py-2 text-sm">
+                            <button id="btnImprimirRelatorio" type="button" onclick="imprimirRelatorioProducao()" class="btn-brand inline-flex items-center justify-center px-4 py-2 text-sm" title="Imprimir Relatório (F1)">
                                 <i class="fas fa-print mr-2"></i> Imprimir Relatório
+                                <kbd class="shortcut-kbd shortcut-kbd-brand ml-2">F1</kbd>
                             </button>
                             <button id="btnBaixarRelatorio" type="button" onclick="baixarRelatorioProducao()" class="btn-outline-warm inline-flex items-center justify-center px-3.5 py-2 text-sm">
                                 <i class="fas fa-download mr-2"></i> Baixar (.txt)
                             </button>
-                            <button id="btnCopiarRelatorio" type="button" onclick="copiarRelatorioProducao()" class="btn-outline-warm inline-flex items-center justify-center px-3.5 py-2 text-sm">
+                            <button id="btnCopiarRelatorio" type="button" onclick="copiarRelatorioProducao()" class="btn-outline-warm inline-flex items-center justify-center px-3.5 py-2 text-sm" title="Copiar Relatório (F2)">
                                 <i class="fas fa-copy mr-2"></i> Copiar Relatório
+                                <kbd class="shortcut-kbd ml-2">F2</kbd>
                             </button>
                         </div>
                     </div>
