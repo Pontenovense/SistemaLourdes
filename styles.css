@@ -444,175 +444,6 @@
     display: none;
 }
 
-@media print {
-    html,
-    body,
-    body.dark-mode {
-        margin: 0 !important;
-        padding: 0 !important;
-        height: auto !important;
-        min-height: 0 !important;
-        background: white !important;
-        color: #000 !important;
-    }
-    body:not(.printing-relatorio) *:not(:has(.kitchen-receipt)):not(.kitchen-receipt):not(.kitchen-receipt *) {
-        display: none !important;
-        visibility: hidden !important;
-    }
-    body:not(.printing-relatorio) *:has(.kitchen-receipt) {
-        margin: 0 !important;
-        padding: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        background: transparent !important;
-        min-height: 0 !important;
-        height: auto !important;
-        width: 100% !important;
-        max-width: none !important;
-        visibility: visible !important;
-    }
-    .kitchen-receipt, .kitchen-receipt * {
-        visibility: visible !important;
-    }
-    .kitchen-receipt {
-        position: relative !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 20px !important;
-        font-family: 'Courier New', monospace !important;
-        border: 2px solid #333 !important;
-        background: white !important;
-        font-size: 12px !important;
-        font-weight: bold !important;
-        box-sizing: border-box !important;
-    }
-    .kitchen-receipt * {
-        font-weight: bold !important;
-    }
-    .kitchen-receipt #comandaHeader {
-        display: none !important;
-    }
-    
-    /* Nome do cliente MUITO MAIOR na impressão real */
-    .kitchen-receipt #previewCliente {
-        font-size: 18px !important; /* Equivalente a 1.5rem em impressão */
-        font-weight: 900 !important;
-        letter-spacing: 1px !important;
-        text-transform: uppercase !important;
-        line-height: 1.2 !important;
-        color: #000 !important;
-        margin: 4px 0 !important;
-        /* CORREÇÃO: Permitir quebra de linha na impressão */
-        word-wrap: break-word !important;
-        word-break: break-word !important;
-        white-space: normal !important;
-        overflow-wrap: break-word !important;
-        hyphens: auto !important;
-        max-width: 100% !important;
-        display: block !important;
-    }
-    
-    /* Impressão em 1 folha: ocultar sidebar, topbar e backdrop */
-    .app-sidebar,
-    .mobile-topbar,
-    .sidebar-backdrop {
-        display: none !important;
-        visibility: hidden !important;
-    }
-
-    .notification-container {
-        display: none !important;
-    }
-
-    /* Impressão do Relatório do Dia com as mesmas dimensões da comanda */
-    body.printing-relatorio > *:not(#relatorioImpressao) {
-        display: none !important;
-        visibility: hidden !important;
-    }
-
-    body.printing-relatorio .kitchen-receipt,
-    body.printing-relatorio .kitchen-receipt * {
-        display: none !important;
-        visibility: hidden !important;
-    }
-
-    body.printing-relatorio .relatorio-receipt,
-    body.printing-relatorio .relatorio-receipt * {
-        visibility: visible !important;
-        color: #000 !important;
-        font-weight: bold !important;
-    }
-
-    body.printing-relatorio .relatorio-receipt {
-        display: block !important;
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 20px !important;
-        font-family: 'Courier New', monospace !important;
-        border: 2px solid #333 !important;
-        background: white !important;
-        color: #000 !important;
-        font-size: 12px !important;
-        font-weight: bold !important;
-        box-sizing: border-box !important;
-    }
-
-    body.printing-relatorio .relatorio-titulo {
-        text-align: center;
-        font-size: 15px !important;
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 2px dashed #333;
-        background: transparent !important;
-    }
-
-    body.printing-relatorio .relatorio-meta {
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 1px dashed #333;
-        background: transparent !important;
-    }
-
-    body.printing-relatorio .relatorio-secao {
-        padding-bottom: 8px;
-        margin-bottom: 8px;
-        border-bottom: 1px dashed #333;
-        background: transparent !important;
-    }
-
-    body.printing-relatorio .relatorio-secao:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-
-    body.printing-relatorio .relatorio-secao-titulo {
-        margin-bottom: 4px;
-        padding: 2px 0;
-        border-bottom: 1px solid #333;
-        background: transparent !important;
-    }
-
-    body.printing-relatorio .relatorio-linha {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        line-height: 1.4;
-        background: transparent !important;
-    }
-
-    body.printing-relatorio .relatorio-linha span:first-child {
-        word-break: break-word;
-    }
-}
-
 /* Modal de Confirmação Personalizado */
 .confirmation-modal {
     position: fixed;
@@ -2552,3 +2383,195 @@ body.dark-mode #previewNotinha .valor-total-section {
 /* ============================================
    FIM DARK MODE
    ============================================ */
+
+/* ============================================
+   PRINT STYLES — SEMPRE POR ÚLTIMO PARA NÃO SER SOBRESCRITO
+   ============================================ */
+@page {
+    margin: 0;
+}
+
+@media print {
+    html,
+    body,
+    body.dark-mode {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    .app-sidebar,
+    .mobile-topbar,
+    .sidebar-backdrop,
+    .notification-container,
+    .no-print {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body:not(.printing-relatorio) *:not(:has(.kitchen-receipt)):not(.kitchen-receipt):not(.kitchen-receipt *) {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body:not(.printing-relatorio) *:has(.kitchen-receipt),
+    body:not(.printing-relatorio) .app-shell,
+    body:not(.printing-relatorio) .app-main,
+    body:not(.printing-relatorio) .lourdes-card:has(.kitchen-receipt),
+    body.dark-mode:not(.printing-relatorio) .app-shell,
+    body.dark-mode:not(.printing-relatorio) .lourdes-card:has(.kitchen-receipt) {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        min-height: 0 !important;
+        height: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        visibility: visible !important;
+    }
+
+    .kitchen-receipt,
+    .kitchen-receipt * {
+        visibility: visible !important;
+    }
+
+    .kitchen-receipt,
+    body.dark-mode .kitchen-receipt {
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        font-family: 'Courier New', monospace !important;
+        border: 2px solid #333 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 12px !important;
+        font-weight: bold !important;
+        box-sizing: border-box !important;
+    }
+
+    .kitchen-receipt * {
+        font-weight: bold !important;
+    }
+
+    .kitchen-receipt #comandaHeader {
+        display: none !important;
+    }
+
+    /* Nome do cliente MUITO MAIOR na impressão real */
+    .kitchen-receipt #previewCliente {
+        font-size: 18px !important;
+        font-weight: 900 !important;
+        letter-spacing: 1px !important;
+        text-transform: uppercase !important;
+        line-height: 1.2 !important;
+        color: #000 !important;
+        margin: 4px 0 !important;
+        word-wrap: break-word !important;
+        word-break: break-word !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        hyphens: auto !important;
+        max-width: 100% !important;
+        display: block !important;
+    }
+
+    /* Impressão do Relatório do Dia com as mesmas dimensões da comanda */
+    body.printing-relatorio > *:not(#relatorioImpressao) {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body.printing-relatorio .kitchen-receipt,
+    body.printing-relatorio .kitchen-receipt * {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    body.printing-relatorio .relatorio-receipt,
+    body.printing-relatorio .relatorio-receipt * {
+        visibility: visible !important;
+        color: #000 !important;
+        font-weight: bold !important;
+    }
+
+    body.printing-relatorio .relatorio-receipt {
+        display: block !important;
+        position: relative !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        font-family: 'Courier New', monospace !important;
+        border: 2px solid #333 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #000 !important;
+        font-size: 12px !important;
+        font-weight: bold !important;
+        box-sizing: border-box !important;
+    }
+
+    body.printing-relatorio .relatorio-titulo {
+        text-align: center;
+        font-size: 15px !important;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 2px dashed #333;
+        background: transparent !important;
+    }
+
+    body.printing-relatorio .relatorio-meta {
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px dashed #333;
+        background: transparent !important;
+    }
+
+    body.printing-relatorio .relatorio-secao {
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px dashed #333;
+        background: transparent !important;
+    }
+
+    body.printing-relatorio .relatorio-secao:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    body.printing-relatorio .relatorio-secao-titulo {
+        margin-bottom: 4px;
+        padding: 2px 0;
+        border-bottom: 1px solid #333;
+        background: transparent !important;
+    }
+
+    body.printing-relatorio .relatorio-linha {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        line-height: 1.4;
+        background: transparent !important;
+    }
+
+    body.printing-relatorio .relatorio-linha span:first-child {
+        word-break: break-word;
+    }
+}
