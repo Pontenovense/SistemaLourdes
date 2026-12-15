@@ -112,7 +112,16 @@ let produtosPedido = [];
 let filtroCategoria = 'todos';
 let valorPedidoEditadoManualmente = false;
 let pedidoVisualizadoId = null;
+let pedidoEditandoId = null;
 let termoPesquisaPedidos = '';
+
+function clonarProdutos(lista) {
+    return JSON.parse(JSON.stringify(Array.isArray(lista) ? lista : []));
+}
+
+function clonarPedido(pedido) {
+    return JSON.parse(JSON.stringify(pedido));
+}
 
 // Sistema de Undo (CTRL+Z)
 let undoStack = [];
@@ -150,6 +159,20 @@ function executarUndo() {
             atualizarListaPedidos();
             if (contagemAtiva) atualizarAbaProducao();
             showNotification('Desfeito!', `Pedido de "${pedido.cliente}" restaurado.`, 'success');
+            break;
+        }
+        case 'editarPedido': {
+            const { pedidoAnterior } = acao.data;
+            const idx = pedidos.findIndex(p => p.id === pedidoAnterior.id);
+            if (idx !== -1) {
+                pedidos[idx] = clonarPedido(pedidoAnterior);
+            } else {
+                pedidos.push(clonarPedido(pedidoAnterior));
+            }
+            salvarEstadoContabilidade();
+            atualizarListaPedidos();
+            if (contagemAtiva) atualizarAbaProducao();
+            showNotification('Desfeito!', `Alterações no pedido de "${pedidoAnterior.cliente}" foram revertidas.`, 'success');
             break;
         }
         case 'removerProdutoPedido': {
@@ -199,10 +222,13 @@ function executarUndo() {
             if (s.diversosContainerHidden) diversosContainer.classList.add('hidden');
             else diversosContainer.classList.remove('hidden');
             document.getElementById('labelQuantidadePedido').textContent = s.labelQuantidadePedido;
-            produtosPedido = s.produtosPedidoSnapshot.map(p => ({ ...p }));
+            produtosPedido = clonarProdutos(s.produtosPedidoSnapshot);
+            pedidoEditandoId = s.pedidoEditandoId !== undefined ? s.pedidoEditandoId : null;
             atualizarListaProdutosPedido();
             atualizarPreviewProdutos();
             atualizarPreview();
+            atualizarModoEdicaoUI();
+            atualizarListaPedidos();
             showNotification('Desfeito!', 'Todas as informações do pedido foram restauradas.', 'success');
             break;
         }
@@ -647,8 +673,38 @@ document.addEventListener('DOMContentLoaded', function() {
             descricaoBoloContainerHidden: document.getElementById('descricaoBoloContainer').classList.contains('hidden'),
             diversosContainerHidden: document.getElementById('diversosContainer').classList.contains('hidden'),
             labelQuantidadePedido: document.getElementById('labelQuantidadePedido').textContent,
-            produtosPedidoSnapshot: produtosPedido.map(p => ({ ...p }))
+            pedidoEditandoId: pedidoEditandoId,
+            produtosPedidoSnapshot: clonarProdutos(produtosPedido)
         };
+
+        if (pedidoEditandoId !== null) {
+            const idx = pedidos.findIndex(p => p.id === pedidoEditandoId);
+            if (idx !== -1) {
+                const pedidoAnterior = clonarPedido(pedidos[idx]);
+                registrarUndo('editarPedido', { pedidoAnterior });
+
+                pedidos[idx] = {
+                    ...pedidos[idx],
+                    cliente: document.getElementById('clientePedido').value,
+                    horario: document.getElementById('horarioPedido').value,
+                    valor: valorFinal,
+                    deposito: deposito,
+                    pago: document.getElementById('pedidoPago').checked,
+                    produtos: clonarProdutos(produtosPedido),
+                    descricao: descricaoGerada,
+                    observacoes: document.getElementById('observacoesPedido').value
+                };
+
+                const nomeClienteAtualizado = pedidos[idx].cliente;
+                salvarEstadoContabilidade();
+                if (contagemAtiva) atualizarAbaProducao();
+                resetarFormularioPedido();
+
+                showNotification('Pedido Atualizado!', `Pedido de ${nomeClienteAtualizado} foi atualizado com sucesso.`, 'success');
+                return;
+            }
+        }
+
         registrarUndo('limparTudoPedido', snapshotSubmit);
 
         const novoPedido = {
@@ -659,35 +715,20 @@ document.addEventListener('DOMContentLoaded', function() {
             valor: valorFinal,
             deposito: deposito,
             pago: document.getElementById('pedidoPago').checked,
-            produtos: [...produtosPedido],
+            produtos: clonarProdutos(produtosPedido),
             descricao: descricaoGerada,
             observacoes: document.getElementById('observacoesPedido').value,
             dataCriacao: new Date().toISOString()
         };
 
-
         pedidos.push(novoPedido);
         salvarEstadoContabilidade();
-        atualizarListaPedidos();
         if (contagemAtiva) atualizarAbaProducao();
 
-        // Limpar formulário e produtos
-        this.reset();
-        produtosPedido = [];
-        valorPedidoEditadoManualmente = false;
-        document.getElementById('descricaoBoloContainer').classList.add('hidden');
-        document.getElementById('diversosContainer').classList.add('hidden');
-        document.getElementById('labelQuantidadePedido').textContent = 'Quantidade';
-        document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
-        document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
-        atualizarListaProdutosPedido();
-        atualizarPreviewProdutos();
-        atualizarPreview();
+        const nomeClienteNovo = novoPedido.cliente;
+        resetarFormularioPedido();
 
-        // Resetar checkbox de pedido pago
-        document.getElementById('pedidoPago').checked = false;
-
-        showNotification('Pedido Finalizado!', `Pedido de ${novoPedido.cliente} foi registrado com sucesso.`, 'success');
+        showNotification('Pedido Finalizado!', `Pedido de ${nomeClienteNovo} foi registrado com sucesso.`, 'success');
 
     });
 
@@ -815,13 +856,18 @@ function calcularTotalItemPedidoDiversos() {
             adicionarProdutoAoPedido();
         }
     });
-    document.getElementById('depositoPedido').addEventListener('input', atualizarPreview);
+    document.getElementById('depositoPedido').addEventListener('input', function() {
+        atualizarListaProdutosPedido();
+        atualizarPreview();
+    });
     document.getElementById('pedidoPago').addEventListener('change', atualizarPreview);
 
     // Marcar como editado manualmente quando o usuário digitar no campo valor
     document.getElementById('valorPedido').addEventListener('input', function() {
         if (this.value && this.value !== '') {
             valorPedidoEditadoManualmente = true;
+        } else {
+            valorPedidoEditadoManualmente = false;
         }
         atualizarPreview();
     });
@@ -1061,7 +1107,7 @@ function atualizarListaPedidos() {
     });
 
     tbody.innerHTML = pedidosOrdenados.map(pedido => `
-        <tr>
+        <tr class="${pedidoEditandoId === pedido.id ? 'pedido-row-editing' : ''}">
             <td class="px-3 py-3 font-medium truncate" title="${escaparHtml(pedido.cliente)}">${pedido.cliente}</td>
             <td class="hidden sm:table-cell px-3 py-3 whitespace-nowrap text-sm">${formatarDataHora(pedido.horario)}</td>
             <td class="px-3 py-3">
@@ -1078,7 +1124,7 @@ function atualizarListaPedidos() {
                 </button>
             </td>
             <td class="px-3 py-3 whitespace-nowrap">
-                <button onclick="visualizarComanda(${pedido.id})" class="text-blue-600 hover:text-blue-900 mr-1.5" title="Visualizar Comanda">
+                <button onclick="visualizarComanda(${pedido.id})" class="text-blue-600 hover:text-blue-900 mr-1.5" title="Visualizar / Editar Pedido">
                     <i class="fas fa-eye"></i>
                 </button>
                 <button onclick="imprimirComandaPedido(${pedido.id})" class="text-green-600 hover:text-green-900 mr-1.5" title="Imprimir Comanda">
@@ -1100,6 +1146,10 @@ function alternarStatusPagamento(id) {
     const pedido = pedidos.find(p => p.id === id);
     if (pedido) {
         pedido.pago = !pedido.pago;
+        if (pedidoEditandoId === id) {
+            document.getElementById('pedidoPago').checked = pedido.pago;
+            atualizarPreview();
+        }
         salvarEstadoContabilidade();
         atualizarListaPedidos();
         showNotification(
@@ -1162,76 +1212,188 @@ function excluirProduto(id) {
     );
 }
 
+function atualizarModoEdicaoUI() {
+    const titulo = document.getElementById('tituloFormPedido');
+    const subtitulo = document.getElementById('subtituloFormPedido');
+    const banner = document.getElementById('bannerEdicaoPedido');
+    const textoBanner = document.getElementById('textoEdicaoPedido');
+    const btnSalvar = document.getElementById('btnSalvarPedido');
+
+    const pedido = pedidoEditandoId !== null ? pedidos.find(p => p.id === pedidoEditandoId) : null;
+
+    if (pedido) {
+        if (titulo) titulo.textContent = 'Visualizando / Editando Pedido';
+        if (subtitulo) subtitulo.textContent = 'Altere qualquer informação ou item e clique em Salvar Alterações para atualizar este pedido.';
+        if (textoBanner) {
+            const numeroFormatado = String(pedido.numero || pedido.id).padStart(3, '0');
+            textoBanner.textContent = `Editando Pedido #${numeroFormatado} — ${(pedido.cliente || '').toUpperCase()}`;
+        }
+        if (banner) banner.classList.remove('hidden');
+        if (btnSalvar) btnSalvar.innerHTML = '<i class="fas fa-save mr-2"></i> Salvar Alterações';
+    } else {
+        pedidoEditandoId = null;
+        if (titulo) titulo.textContent = 'Novo Pedido';
+        if (subtitulo) subtitulo.textContent = 'Crie um novo pedido no sistema e acompanhe a comanda ao lado.';
+        if (banner) banner.classList.add('hidden');
+        if (btnSalvar) btnSalvar.innerHTML = '<i class="fas fa-check-circle mr-2"></i> Finalizar Pedido';
+    }
+}
+
+function resetarFormularioPedido() {
+    const form = document.getElementById('formPedido');
+    if (form) form.reset();
+
+    produtosPedido = [];
+    valorPedidoEditadoManualmente = false;
+    pedidoEditandoId = null;
+    pedidoVisualizadoId = null;
+
+    document.getElementById('depositoPedido').value = '0';
+    document.getElementById('pedidoPago').checked = false;
+    document.getElementById('descricaoBoloContainer').classList.add('hidden');
+    document.getElementById('diversosContainer').classList.add('hidden');
+    document.getElementById('labelQuantidadePedido').textContent = 'Quantidade';
+    document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
+    document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
+
+    atualizarListaProdutosPedido();
+    atualizarPreviewProdutos();
+    atualizarPreview();
+    atualizarModoEdicaoUI();
+    atualizarListaPedidos();
+}
+
+function cancelarEdicaoPedido() {
+    resetarFormularioPedido();
+    showNotification('Edição Cancelada', 'O pedido original foi mantido sem alterações.', 'info');
+}
+
+function preencherPreviewPedido(pedido) {
+    if (!pedido) return;
+    pedidoVisualizadoId = pedido.id;
+
+    // Preenche a pré-visualização exatamente como a comanda real
+    document.getElementById('previewCliente').textContent = (pedido.cliente || '-').toUpperCase();
+    document.getElementById('previewHorario').textContent = formatarDataHora(pedido.horario);
+    const valorFormatado = formatarMoeda(pedido.valor);
+    const previewTotal = document.getElementById('previewTotal');
+    previewTotal.textContent = pedido.pago ? `${valorFormatado} (PAGO)` : valorFormatado;
+    previewTotal.className = pedido.pago ? 'font-bold text-lg text-green-600' : 'font-bold text-lg';
+
+    const previewNumero = document.getElementById('previewNumero');
+    if (previewNumero) {
+        previewNumero.textContent = String(pedido.numero).padStart(3, '0');
+    }
+
+    const previewItens = document.getElementById('previewItens');
+    if (Array.isArray(pedido.produtos) && pedido.produtos.length > 0) {
+        previewItens.innerHTML = renderizarItensComanda(pedido.produtos);
+    } else {
+        previewItens.innerHTML = pedido.descricao.split('\n').map(linha =>
+            linha.trim() ? `<p class="mb-1">• ${linha.trim()}</p>` : ''
+        ).join('');
+    }
+
+    const previewObservacoes = document.getElementById('previewObservacoes');
+    const previewObservacoesTexto = document.getElementById('previewObservacoesTexto');
+    if (pedido.observacoes && pedido.observacoes.trim()) {
+        previewObservacoesTexto.textContent = pedido.observacoes;
+        previewObservacoes.style.display = 'block';
+    } else {
+        previewObservacoes.style.display = 'none';
+    }
+
+    // Atualizar seção de depósito (esconder se pedido estiver pago)
+    const previewDeposito = document.getElementById('previewDeposito');
+    const previewDepositoTexto = document.getElementById('previewDepositoTexto');
+    const hasSinal = Boolean(pedido.deposito && pedido.deposito > 0 && !pedido.pago);
+    if (hasSinal) {
+        previewDepositoTexto.textContent = `DEPÓSITO: ${formatarMoeda(pedido.deposito)}`;
+        previewDeposito.style.display = 'block';
+    } else {
+        previewDeposito.style.display = 'none';
+    }
+
+    const labelValorPreview = document.getElementById('labelValorPreview');
+    if (labelValorPreview) {
+        labelValorPreview.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR:';
+    }
+    const labelValorPrint = document.getElementById('labelValorPrint');
+    if (labelValorPrint) {
+        labelValorPrint.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR TOTAL:';
+    }
+
+    // Atualizar checkbox de pedido pago na visualização
+    document.getElementById('pedidoPago').checked = pedido.pago || false;
+
+    // Atualizar preview de impressão
+    const previewTotalPrint = document.getElementById('previewTotalPrint');
+    if (previewTotalPrint) {
+        previewTotalPrint.textContent = pedido.pago ? 'PAGO' : valorFormatado;
+        previewTotalPrint.className = pedido.pago ? 'valor-amount status-pago-texto' : 'valor-amount';
+    }
+}
+
 function visualizarComanda(id) {
     const pedido = pedidos.find(p => p.id === id);
-    if (pedido) {
-        pedidoVisualizadoId = id;
+    if (!pedido) return;
 
-        // Preenche a pré-visualização exatamente como a comanda real
-        document.getElementById('previewCliente').textContent = (pedido.cliente || '-').toUpperCase();
-        document.getElementById('previewHorario').textContent = formatarDataHora(pedido.horario);
-        const valorFormatado = formatarMoeda(pedido.valor);
-        const previewTotal = document.getElementById('previewTotal');
-        previewTotal.textContent = pedido.pago ? `${valorFormatado} (PAGO)` : valorFormatado;
-        previewTotal.className = pedido.pago ? 'font-bold text-lg text-green-600' : 'font-bold text-lg';
+    pedidoEditandoId = pedido.id;
+    pedidoVisualizadoId = null;
 
-        const previewNumero = document.getElementById('previewNumero');
-        if (previewNumero) {
-            previewNumero.textContent = String(pedido.numero).padStart(3, '0');
-        }
+    document.getElementById('clientePedido').value = pedido.cliente || '';
+    document.getElementById('horarioPedido').value = pedido.horario || '';
+    document.getElementById('depositoPedido').value = pedido.deposito !== undefined && pedido.deposito !== null ? pedido.deposito : 0;
+    document.getElementById('observacoesPedido').value = pedido.observacoes || '';
+    document.getElementById('pedidoPago').checked = Boolean(pedido.pago);
 
-        const previewItens = document.getElementById('previewItens');
-        if (Array.isArray(pedido.produtos) && pedido.produtos.length > 0) {
-            previewItens.innerHTML = renderizarItensComanda(pedido.produtos);
-        } else {
-            previewItens.innerHTML = pedido.descricao.split('\n').map(linha =>
-                linha.trim() ? `<p class="mb-1">• ${linha.trim()}</p>` : ''
-            ).join('');
-        }
+    // Limpar campos auxiliares de adição de produto
+    document.getElementById('produtoPedido').value = '';
+    document.getElementById('quantidadePedido').value = 0;
+    document.getElementById('descricaoBolo').value = '';
+    document.getElementById('nomeDiversos').value = '';
+    document.getElementById('precoDiversos').value = '';
+    document.getElementById('descricaoBoloContainer').classList.add('hidden');
+    document.getElementById('diversosContainer').classList.add('hidden');
+    document.getElementById('labelQuantidadePedido').textContent = 'Quantidade';
+    document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
+    document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
 
-        const previewObservacoes = document.getElementById('previewObservacoes');
-        const previewObservacoesTexto = document.getElementById('previewObservacoesTexto');
-        if (pedido.observacoes && pedido.observacoes.trim()) {
-            previewObservacoesTexto.textContent = pedido.observacoes;
-            previewObservacoes.style.display = 'block';
-        } else {
-            previewObservacoes.style.display = 'none';
-        }
+    produtosPedido = clonarProdutos(pedido.produtos);
 
-        // Atualizar seção de depósito (esconder se pedido estiver pago)
-        const previewDeposito = document.getElementById('previewDeposito');
-        const previewDepositoTexto = document.getElementById('previewDepositoTexto');
-        const hasSinal = Boolean(pedido.deposito && pedido.deposito > 0 && !pedido.pago);
-        if (hasSinal) {
-            previewDepositoTexto.textContent = `DEPÓSITO: ${formatarMoeda(pedido.deposito)}`;
-            previewDeposito.style.display = 'block';
-        } else {
-            previewDeposito.style.display = 'none';
-        }
+    const totalProdutos = produtosPedido.reduce((sum, item) => sum + (parseFloat(item.total) || 0), 0);
+    const depositoNum = parseFloat(pedido.deposito) || 0;
+    const esperado = totalProdutos - depositoNum;
+    const valorSalvo = parseFloat(pedido.valor);
 
-        const labelValorPreview = document.getElementById('labelValorPreview');
-        if (labelValorPreview) {
-            labelValorPreview.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR:';
-        }
-        const labelValorPrint = document.getElementById('labelValorPrint');
-        if (labelValorPrint) {
-            labelValorPrint.textContent = hasSinal ? 'VALOR RESTANTE:' : 'VALOR TOTAL:';
-        }
-
-        // Atualizar checkbox de pedido pago na visualização
-        document.getElementById('pedidoPago').checked = pedido.pago || false;
-
-        // Atualizar preview de impressão
-        const previewTotalPrint = document.getElementById('previewTotalPrint');
-        if (previewTotalPrint) {
-            previewTotalPrint.textContent = pedido.pago ? 'PAGO' : valorFormatado;
-            previewTotalPrint.className = pedido.pago ? 'valor-amount status-pago-texto' : 'valor-amount';
-        }
-
-        // Abre a aba de pedidos e rola para a pré-visualização
-        document.getElementById('tabPedidos').click();
-        document.querySelector('.kitchen-receipt').scrollIntoView({ behavior: 'smooth' });
+    if (!isNaN(valorSalvo) && Math.abs(valorSalvo - esperado) > 0.01) {
+        valorPedidoEditadoManualmente = true;
+        document.getElementById('valorPedido').value = valorSalvo.toFixed(2);
+    } else {
+        valorPedidoEditadoManualmente = false;
+        document.getElementById('valorPedido').value = esperado.toFixed(2);
     }
+
+    const previewNumero = document.getElementById('previewNumero');
+    if (previewNumero) {
+        previewNumero.textContent = String(pedido.numero).padStart(3, '0');
+    }
+
+    atualizarListaProdutosPedido();
+    atualizarPreviewProdutos();
+    atualizarPreview();
+    atualizarModoEdicaoUI();
+    atualizarListaPedidos();
+
+    if (!document.getElementById('contentPedidos').classList.contains('active')) {
+        document.getElementById('tabPedidos').click();
+    }
+    const cardFormulario = document.getElementById('formPedido')?.closest('.lourdes-card');
+    if (cardFormulario) {
+        cardFormulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    showNotification('Pedido Carregado', `Visualizando pedido de ${pedido.cliente}. Você pode editar e salvar as alterações.`, 'info');
 }
 
 
@@ -1262,7 +1424,9 @@ function imprimirComanda() {
 }
 
 function imprimirComandaPedido(id) {
-    visualizarComanda(id);
+    const pedido = pedidos.find(p => p.id === id);
+    if (!pedido) return;
+    preencherPreviewPedido(pedido);
     imprimirComanda();
 }
 
@@ -1348,7 +1512,9 @@ function fallbackCopyImage(canvas) {
 }
 
 function copiarComandaPedidoImagem(id) {
-    visualizarComanda(id);
+    const pedido = pedidos.find(p => p.id === id);
+    if (!pedido) return;
+    preencherPreviewPedido(pedido);
     setTimeout(() => {
         copiarComandaImagem();
     }, 1000);
@@ -1362,6 +1528,9 @@ function cancelarPedido(id) {
         function() {
             registrarUndo('cancelarPedido', { pedido: { ...pedido, produtos: [...(pedido.produtos || [])] } });
             pedidos = pedidos.filter(p => p.id !== id);
+            if (pedidoEditandoId === id) {
+                resetarFormularioPedido();
+            }
             salvarEstadoContabilidade();
             atualizarListaPedidos();
             if (contagemAtiva) atualizarAbaProducao();
@@ -2390,7 +2559,8 @@ function limparTudoPedido() {
                 descricaoBoloContainerHidden: document.getElementById('descricaoBoloContainer').classList.contains('hidden'),
                 diversosContainerHidden: document.getElementById('diversosContainer').classList.contains('hidden'),
                 labelQuantidadePedido: document.getElementById('labelQuantidadePedido').textContent,
-                produtosPedidoSnapshot: produtosPedido.map(p => ({ ...p }))
+                pedidoEditandoId: pedidoEditandoId,
+                produtosPedidoSnapshot: clonarProdutos(produtosPedido)
             };
             registrarUndo('limparTudoPedido', snapshot);
 
@@ -2423,13 +2593,17 @@ function limparTudoPedido() {
             document.getElementById('precoUnitarioPedido').textContent = formatarMoeda(0);
             document.getElementById('totalItemPedido').textContent = formatarMoeda(0);
 
-            // Limpar lista de produtos do pedido
+            // Limpar lista de produtos do pedido e encerrar edição se ativa
             produtosPedido = [];
+            pedidoEditandoId = null;
+            pedidoVisualizadoId = null;
             atualizarListaProdutosPedido();
 
-            // Atualizar preview
+            // Atualizar preview e UI
             atualizarPreviewProdutos();
             atualizarPreview();
+            atualizarModoEdicaoUI();
+            atualizarListaPedidos();
 
             showNotification('Pedido Limpo!', 'Todas as informações do pedido foram removidas com sucesso.', 'success');
 
@@ -2655,6 +2829,23 @@ function registrarELimpar() {
     // Se não há produtos no pedido, apenas limpar
     if (produtosPedido.length === 0) {
         limparTudoPedido();
+        return;
+    }
+
+    if (pedidoEditandoId !== null) {
+        showConfirmationModal(
+            'Salvar Alterações',
+            'Você está editando um pedido existente. Deseja SALVAR as alterações antes de limpar a tela?',
+            function() {
+                const formPedido = document.getElementById('formPedido');
+                formPedido.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            },
+            function() {
+                limparTudoPedido();
+            },
+            'Sim, Salvar',
+            'Não, apenas limpar'
+        );
         return;
     }
 

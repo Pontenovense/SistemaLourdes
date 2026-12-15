@@ -1563,6 +1563,46 @@ body {
   font-size: 1.5rem;
 }
 
+/* Modo de visualização/edição de pedido */
+.pedido-edit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background-color: var(--lourdes-brand-soft);
+  color: var(--lourdes-brand);
+  border: 1px solid rgba(159, 18, 57, 0.25);
+}
+
+.pedido-edit-banner.hidden {
+  display: none;
+}
+
+.pedido-edit-cancel-btn {
+  flex-shrink: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background-color: var(--lourdes-surface);
+  color: var(--lourdes-brand);
+  border: 1px solid rgba(159, 18, 57, 0.25);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pedido-edit-cancel-btn:hover {
+  background-color: var(--lourdes-brand);
+  color: #ffffff;
+  border-color: var(--lourdes-brand);
+}
+
+tr.pedido-row-editing {
+  background-color: var(--lourdes-brand-soft) !important;
+}
+
 .producao-list-row {
   display: flex;
   align-items: center;
@@ -1791,6 +1831,27 @@ body.dark-mode .producao-qty-badge {
 
 body.dark-mode .producao-list-row {
   border-color: var(--lourdes-border) !important;
+}
+
+body.dark-mode .pedido-edit-banner {
+  background-color: rgba(251, 113, 133, 0.12) !important;
+  color: #fda4af !important;
+  border-color: rgba(251, 113, 133, 0.3) !important;
+}
+
+body.dark-mode .pedido-edit-cancel-btn {
+  background-color: var(--lourdes-surface) !important;
+  color: #fda4af !important;
+  border-color: rgba(251, 113, 133, 0.35) !important;
+}
+
+body.dark-mode .pedido-edit-cancel-btn:hover {
+  background-color: var(--lourdes-brand) !important;
+  color: #ffffff !important;
+}
+
+body.dark-mode tr.pedido-row-editing {
+  background-color: rgba(251, 113, 133, 0.12) !important;
 }
 
 body.dark-mode.bg-gray-50 {
